@@ -1,0 +1,97 @@
+@model PedidoVista
+@{
+    var pedido = Model.Pedido;
+    var perfil = SesionDemo.Actual(Context);
+    var esComprador = pedido.CompradorId == perfil.Id;
+    ViewData["Title"] = $"Pedido #{pedido.Id}";
+}
+
+<a class="enlace volver" asp-action="Index">Volver a mis pedidos</a>
+<div class="encabezado-pagina encabezado-con-accion">
+    <div>
+        <p class="etiqueta">Pedido #@pedido.Id</p>
+        <h1>@pedido.Titulo</h1>
+    </div>
+    <span class="estado @(pedido.Estado == EstadoPedido.Entregado ? "estado-disponible" : "estado-reservado")">@pedido.Estado</span>
+</div>
+<div class="pedido-detalle">
+    <section class="panel panel-detalle">
+        <h2>Datos del pedido</h2>
+        <dl class="datos">
+            <div><dt>@(esComprador ? "Vendedor" : "Comprador")</dt><dd>@Model.Contraparte.Nombre</dd></div>
+            <div><dt>Punto y horario de retiro</dt><dd>@pedido.Retiro</dd></div>
+            <div><dt>Precio acordado</dt><dd class="precio">@($"${pedido.PrecioAcordado:0.00}")</dd></div>
+        </dl>
+        @if (Model.Reputacion.Fiabilidad is double fiabilidad)
+        {
+            <p class="puntuacion">★ @fiabilidad.ToString("0.0")/5 de fiabilidad (@Model.Reputacion.Cantidad)</p>
+        }
+        @if (!esComprador && pedido.Estado == EstadoPedido.Reservado)
+        {
+            <form asp-action="Entregar" asp-route-id="@pedido.Id" method="post">
+                <button class="boton" type="submit">Marcar como entregado</button>
+            </form>
+        }
+    </section>
+    <section class="panel panel-detalle">
+        <h2>Calificaciones</h2>
+        @if (pedido.Estado == EstadoPedido.Reservado)
+        {
+            <p class="nota">Las calificaciones se habilitan cuando el vendedor registra la entrega.</p>
+        }
+        else if (Model.MiValoracion is { } mia)
+        {
+            <p>Tu calificación para @Model.Contraparte.Nombre</p>
+            <p class="resultado-puntuacion">
+                @if (mia.Sabor is int sabor)
+                {
+                    <span>Sabor <strong>@(sabor)/5</strong></span>
+                }
+                <span>Fiabilidad <strong>@(mia.Fiabilidad)/5</strong></span>
+            </p>
+        }
+        else
+        {
+            <p>Califica tu experiencia con @Model.Contraparte.Nombre.</p>
+            <form class="formulario-calificar" asp-action="Valorar" asp-route-id="@pedido.Id" method="post">
+                @if (esComprador)
+                {
+                    <div class="campo">
+                        <label for="sabor">Sabor de la comida</label>
+                        <select name="sabor" id="sabor" required>
+                            <option value="">Selecciona de 1 a 5</option>
+                            @for (var punto = 1; punto <= 5; punto++)
+                            {
+                                <option value="@punto">@punto</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="campo">
+                    <label for="fiabilidad">Fiabilidad de @Model.Contraparte.Nombre</label>
+                    <select name="fiabilidad" id="fiabilidad" required>
+                        <option value="">Selecciona de 1 a 5</option>
+                        @for (var punto = 1; punto <= 5; punto++)
+                        {
+                            <option value="@punto">@punto</option>
+                        }
+                    </select>
+                </div>
+                <button class="boton" type="submit">Guardar calificación</button>
+            </form>
+        }
+        @if (Model.ValoracionRecibida is { } recibida)
+        {
+            <div class="recibida">
+                <p>Calificación recibida de @Model.Contraparte.Nombre</p>
+                <p class="resultado-puntuacion">
+                    @if (recibida.Sabor is int sabor)
+                    {
+                        <span>Sabor <strong>@(sabor)/5</strong></span>
+                    }
+                    <span>Fiabilidad <strong>@(recibida.Fiabilidad)/5</strong></span>
+                </p>
+            </div>
+        }
+    </section>
+</div>

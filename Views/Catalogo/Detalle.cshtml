@@ -1,0 +1,35 @@
+@model OfertaVista
+@{
+    var publicacion = Model.Publicacion;
+    var perfil = SesionDemo.Actual(Context);
+    ViewData["Title"] = publicacion.Titulo;
+}
+
+<a class="enlace volver" asp-action="Index">Volver al catálogo</a>
+<div class="detalle-oferta">
+    <div class="foto foto-@publicacion.Foto foto-detalle" role="img" aria-label="@publicacion.Titulo"></div>
+    <section class="panel panel-detalle">
+        <p class="etiqueta">@publicacion.Categoria · @Model.EstadoTexto</p>
+        <h1>@publicacion.Titulo</h1>
+        <p class="descripcion">@publicacion.Descripcion</p>
+        <dl class="datos">
+            <div><dt>Vendedor</dt><dd>@Model.Vendedor.Nombre</dd></div>
+            <div><dt>Punto y horario de retiro</dt><dd>@publicacion.Retiro</dd></div>
+            <div><dt>Precio del lote</dt><dd class="precio">@($"${publicacion.Precio:0.00}")</dd></div>
+        </dl>
+        @if (Model.Reputacion.Cantidad > 0)
+        {
+            <p class="puntuacion">★ Sabor @(Model.Reputacion.Sabor?.ToString("0.0"))/5 · Fiabilidad @(Model.Reputacion.Fiabilidad?.ToString("0.0"))/5 (@Model.Reputacion.Cantidad)</p>
+        }
+        @if (perfil.Rol == RolDemo.Comprador && Model.Estado is null)
+        {
+            <form asp-controller="Pedidos" asp-action="Reservar" asp-route-id="@publicacion.Id" method="post">
+                <button class="boton" type="submit">Reservar lote</button>
+            </form>
+        }
+        else if (Model.Estado == EstadoPedido.Reservado)
+        {
+            <p class="nota">Este lote está reservado. Puedes consultar tus reservas en Mis pedidos.</p>
+        }
+    </section>
+</div>

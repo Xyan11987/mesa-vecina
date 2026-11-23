@@ -1,0 +1,17 @@
+@model PublicacionFormulario
+@{
+    ViewData["Title"] = "Nueva publicación";
+}
+
+<a class="enlace volver" asp-action="Index">Volver a publicaciones</a>
+<div class="encabezado-pagina">
+    <h1>Nueva publicación</h1>
+    <p>Registra un lote de comida para que aparezca en el catálogo.</p>
+</div>
+<form class="panel formulario" asp-action="Crear" method="post">
+    <partial name="_CamposPublicacion" model="Model" />
+    <div class="acciones-formulario">
+        <button type="submit" class="boton">Publicar lote</button>
+        <a class="enlace secundario" asp-action="Index">Cancelar</a>
+    </div>
+</form>

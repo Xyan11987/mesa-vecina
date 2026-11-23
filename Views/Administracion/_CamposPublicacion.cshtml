@@ -1,0 +1,60 @@
+@model PublicacionFormulario
+<div asp-validation-summary="ModelOnly"></div>
+<div class="campo">
+    <label asp-for="Titulo">Nombre de la oferta</label>
+    <input asp-for="Titulo" required maxlength="70" placeholder="Ej. Empanadas de queso">
+    <span asp-validation-for="Titulo"></span>
+</div>
+<div class="campo">
+    <label asp-for="Descripcion">Descripción del lote</label>
+    <textarea asp-for="Descripcion" required maxlength="300" rows="3" placeholder="Ej. 4 empanadas horneadas con ají casero."></textarea>
+    <span asp-validation-for="Descripcion"></span>
+</div>
+<div class="campos-dos">
+    <div class="campo">
+        <label asp-for="Categoria">Categoría</label>
+        <select asp-for="Categoria" asp-items="Html.GetEnumSelectList<CategoriaComida>()"></select>
+        <span asp-validation-for="Categoria"></span>
+    </div>
+    <div class="campo">
+        <label asp-for="Precio">Precio del lote (USD)</label>
+        <input asp-for="Precio" type="number" min="0.01" max="9999.99" step="0.01" required placeholder="5.00">
+        <span asp-validation-for="Precio"></span>
+    </div>
+</div>
+<div class="campo">
+    <label asp-for="Retiro">Lugar y horario de retiro</label>
+    <input asp-for="Retiro" required maxlength="90" placeholder="Ej. Urdesa · 17:00 a 19:00">
+    <span asp-validation-for="Retiro"></span>
+</div>
+<div class="campos-dos">
+    <div class="campo">
+        @if (ViewData["EsEdicion"] is true)
+        {
+            <span class="campo-etiqueta">Vendedor</span>
+            <p class="campo-lectura">@PerfilDemo.Buscar(Model.VendedorId)?.Nombre</p>
+        }
+        else
+        {
+            <label asp-for="VendedorId">Vendedor</label>
+            <select asp-for="VendedorId" required>
+                <option value="">Selecciona un vendedor</option>
+                @foreach (var perfil in PerfilDemo.Todos.Where(persona => persona.Rol == RolDemo.Vendedor))
+                {
+                    <option value="@perfil.Id">@perfil.Nombre</option>
+                }
+            </select>
+            <span asp-validation-for="VendedorId"></span>
+        }
+    </div>
+    <div class="campo">
+        <label asp-for="Foto">Foto de ejemplo</label>
+        <select asp-for="Foto">
+            <option value="SinFoto">Sin foto</option>
+            <option value="Empanadas">Empanadas</option>
+            <option value="Brownies">Brownies</option>
+            <option value="Arepas">Arepas</option>
+        </select>
+        <span asp-validation-for="Foto"></span>
+    </div>
+</div>

@@ -1,0 +1,76 @@
+@{
+    var perfil = SesionDemo.Actual(Context);
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var volver = controlador == "Pedidos" ? Url.Action("Index", "Pedidos") : Url.Action("Index", "Catalogo");
+    string Rol(PerfilDemo persona) => persona.Rol switch
+    {
+        RolDemo.Comprador => "Comprador",
+        RolDemo.Vendedor => "Vendedor",
+        _ => "Panel de publicaciones"
+    };
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#204333">
+    <title>@(ViewData["Title"] is string titulo ? $"{titulo} · Mesa Vecina" : "Mesa Vecina")</title>
+    <link rel="stylesheet" href="~/css/estilos.css" asp-append-version="true">
+</head>
+<body>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <header class="cabecera">
+        <div class="ancho cabecera-contenido">
+            <a class="marca" asp-controller="Catalogo" asp-action="Index">
+                <span class="marca-icono" aria-hidden="true"></span>
+                <span>Mesa Vecina</span>
+            </a>
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a asp-controller="Catalogo" asp-action="Index"
+                   aria-current="@(controlador == "Catalogo" ? "page" : null)">Catálogo</a>
+                @if (perfil.Rol == RolDemo.Administracion)
+                {
+                    <a asp-controller="Administracion" asp-action="Index"
+                       aria-current="@(controlador == "Administracion" ? "page" : null)">Administración</a>
+                }
+                else
+                {
+                    <a asp-controller="Pedidos" asp-action="Index"
+                       aria-current="@(controlador == "Pedidos" ? "page" : null)">Mis pedidos</a>
+                }
+            </nav>
+            <details class="perfiles">
+                <summary><span class="avatar" aria-hidden="true">@perfil.Nombre[0]</span><span>@perfil.Nombre</span></summary>
+                <div class="perfiles-menu">
+                    <p>Perfil de demostración</p>
+                    <form asp-controller="Perfiles" asp-action="Cambiar" method="post">
+                        <input type="hidden" name="volver" value="@volver">
+                        @foreach (var persona in PerfilDemo.Todos)
+                        {
+                            <button type="submit" name="id" value="@persona.Id" disabled="@(persona.Id == perfil.Id)">
+                                <strong>@persona.Nombre</strong>
+                                <span>@Rol(persona)</span>
+                            </button>
+                        }
+                    </form>
+                </div>
+            </details>
+        </div>
+    </header>
+    <main class="ancho contenido" id="contenido">
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <p class="aviso" role="status">@mensaje</p>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <p class="aviso error" role="alert">@error</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="pie">
+        <div class="ancho pie-contenido"><span>Mesa Vecina</span><span>Guayaquil, Ecuador</span></div>
+    </footer>
+</body>
+</html>

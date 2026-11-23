@@ -1,0 +1,34 @@
+@model IReadOnlyList<Pedido>
+@{
+    var perfil = SesionDemo.Actual(Context);
+    ViewData["Title"] = "Mis pedidos";
+}
+
+<div class="encabezado-pagina">
+    <h1>Mis pedidos</h1>
+    <p>@(perfil.Rol == RolDemo.Vendedor ? "Consulta tus ventas y registra las entregas." : "Consulta tus reservas y califica los lotes que recibiste.")</p>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="panel vacio">
+        <h2>Aún no tienes pedidos</h2>
+        <p>@(perfil.Rol == RolDemo.Vendedor ? "Las reservas de tus publicaciones aparecerán aquí." : "Tu primera reserva aparecerá aquí.")</p>
+        <a class="boton" asp-controller="Catalogo" asp-action="Index">Ver catálogo</a>
+    </div>
+}
+else
+{
+    <div class="lista-pedidos">
+        @foreach (var pedido in Model)
+        {
+            <a class="panel pedido-fila" asp-action="Detalle" asp-route-id="@pedido.Id">
+                <div>
+                    <p class="etiqueta">Pedido #@pedido.Id</p>
+                    <h2>@pedido.Titulo</h2>
+                    <p>@pedido.Retiro · @($"${pedido.PrecioAcordado:0.00}")</p>
+                </div>
+                <span class="estado @(pedido.Estado == EstadoPedido.Entregado ? "estado-disponible" : "estado-reservado")">@pedido.Estado</span>
+            </a>
+        }
+    </div>
+}

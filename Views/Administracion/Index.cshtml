@@ -1,0 +1,46 @@
+@model IReadOnlyList<OfertaVista>
+@{
+    ViewData["Title"] = "Administración";
+}
+
+<div class="encabezado-pagina encabezado-con-accion">
+    <div>
+        <p class="etiqueta">Administración</p>
+        <h1>Publicaciones</h1>
+        <p>Gestiona las ofertas que ven los compradores en el catálogo.</p>
+    </div>
+    <a class="boton" asp-action="Crear">Nueva publicación</a>
+</div>
+<div class="panel tabla-contenedor">
+    <table>
+        <thead>
+            <tr><th scope="col">Oferta</th><th scope="col">Vendedor</th><th scope="col">Precio</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var oferta in Model)
+            {
+                var publicacion = oferta.Publicacion;
+                <tr>
+                    <th scope="row">@publicacion.Titulo</th>
+                    <td>@oferta.Vendedor.Nombre</td>
+                    <td>@($"${publicacion.Precio:0.00}")</td>
+                    <td>
+                        <span class="estado @(publicacion.Visible && oferta.Estado is null ? "estado-disponible" : "estado-neutro")">@(publicacion.Visible ? oferta.EstadoTexto : "Oculta")</span>
+                    </td>
+                    <td>
+                        <div class="acciones-tabla">
+                            <a class="enlace" asp-action="Editar" asp-route-id="@publicacion.Id">Editar</a>
+                            @if (oferta.Estado != EstadoPedido.Entregado)
+                            {
+                                <form asp-action="Visibilidad" asp-route-id="@publicacion.Id" method="post">
+                                    <input type="hidden" name="visible" value="@((!publicacion.Visible).ToString().ToLowerInvariant())">
+                                    <button type="submit" class="enlace secundario">@(publicacion.Visible ? "Ocultar" : "Mostrar")</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

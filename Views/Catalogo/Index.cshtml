@@ -1,0 +1,67 @@
+@model CatalogoVista
+@{
+    ViewData["Title"] = "Catálogo";
+}
+
+<section class="portada" aria-labelledby="titulo-portada">
+    <div class="portada-texto">
+        <p class="ubicacion">Guayaquil, Ecuador</p>
+        <h1 id="titulo-portada">Comida casera,<br>cerca de ti.</h1>
+        <p>Descubre lotes preparados por tus vecinos, reserva el tuyo y recógelo en el punto acordado.</p>
+        <a class="boton boton-claro" href="#ofertas">Explorar ofertas</a>
+    </div>
+    <div class="foto foto-portada" role="img" aria-label="Empanadas doradas en un plato verde con aguacate"></div>
+</section>
+
+<section class="seccion-catalogo" id="ofertas" aria-labelledby="titulo-ofertas">
+    <div class="encabezado-seccion">
+        <div>
+            <h2 id="titulo-ofertas">Ofertas del barrio</h2>
+            <p>Cada publicación corresponde a un lote.</p>
+        </div>
+        <nav class="filtros" aria-label="Categoría de comida">
+            <a asp-action="Index" asp-fragment="ofertas" aria-current="@(Model.Categoria is null ? "page" : null)">Todas</a>
+            @foreach (var categoria in Enum.GetValues<CategoriaComida>())
+            {
+                <a asp-action="Index" asp-route-categoria="@categoria" asp-fragment="ofertas"
+                   aria-current="@(Model.Categoria == categoria ? "page" : null)">@categoria</a>
+            }
+        </nav>
+    </div>
+    @if (Model.Ofertas.Count == 0)
+    {
+        <div class="panel vacio">
+            <h3>Por ahora no hay ofertas aquí</h3>
+            <p>Revisa las demás categorías o vuelve más tarde.</p>
+            <a asp-action="Index" asp-fragment="ofertas" class="enlace">Ver todas las ofertas</a>
+        </div>
+    }
+    else
+    {
+        <div class="ofertas">
+            @foreach (var oferta in Model.Ofertas)
+            {
+                var publicacion = oferta.Publicacion;
+                <article class="tarjeta-oferta">
+                    <a class="tarjeta-enlace" asp-action="Detalle" asp-route-id="@publicacion.Id">
+                        <div class="foto foto-@publicacion.Foto">
+                            <span class="estado @(oferta.Estado is null ? "estado-disponible" : "estado-reservado")">@oferta.EstadoTexto</span>
+                        </div>
+                        <div class="tarjeta-contenido">
+                            <div class="tarjeta-categoria">@publicacion.Categoria</div>
+                            <div class="tarjeta-titulo">
+                                <h3>@publicacion.Titulo</h3>
+                                <strong>@($"${publicacion.Precio:0.00}")</strong>
+                            </div>
+                            <p>Por @oferta.Vendedor.Nombre · @publicacion.Retiro</p>
+                            @if (oferta.Reputacion.Fiabilidad is double fiabilidad)
+                            {
+                                <p class="puntuacion">★ @fiabilidad.ToString("0.0") de fiabilidad</p>
+                            }
+                        </div>
+                    </a>
+                </article>
+            }
+        </div>
+    }
+</section>

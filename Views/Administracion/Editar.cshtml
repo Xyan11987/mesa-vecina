@@ -1,0 +1,19 @@
+@model PublicacionFormulario
+@{
+    ViewData["Title"] = "Editar publicación";
+    ViewData["EsEdicion"] = true;
+    var id = (int)ViewData["PublicacionId"]!;
+}
+
+<a class="enlace volver" asp-action="Index">Volver a publicaciones</a>
+<div class="encabezado-pagina">
+    <h1>Editar publicación</h1>
+    <p>Los cambios se reflejan al consultar la oferta en el catálogo.</p>
+</div>
+<form class="panel formulario" asp-action="Editar" asp-route-id="@id" method="post">
+    <partial name="_CamposPublicacion" model="Model" />
+    <div class="acciones-formulario">
+        <button type="submit" class="boton">Guardar cambios</button>
+        <a class="enlace secundario" asp-action="Index">Cancelar</a>
+    </div>
+</form>
