@@ -1,0 +1,10 @@
+{
+  "name": "mesa-vecina-pruebas-navegador",
+  "private": true,
+  "scripts": {
+    "test": "node simulador.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

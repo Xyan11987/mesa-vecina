@@ -3,3 +3,5 @@ obj/
 App_Data/
 .vs/
 *.user
+node_modules/
+TestResults/

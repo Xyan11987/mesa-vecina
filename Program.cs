@@ -24,3 +24,5 @@ app.UseStaticFiles();
 app.MapControllerRoute("default", "{controller=Catalogo}/{action=Index}/{id?}");
 
 app.Run();
+
+public partial class Program { }
