@@ -2,7 +2,7 @@
     var perfil = SesionDemo.Actual(Context);
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
     var accion = ViewContext.RouteData.Values["action"]?.ToString();
-    var volver = controlador is "Pedidos" or "Planificador" ? Url.Action("Index", controlador) : Url.Action("Index", "Catalogo");
+    var volver = controlador == "Pedidos" ? Url.Action("Index", "Pedidos") : Url.Action("Index", "Catalogo");
     string Rol(PerfilDemo persona) => persona.Rol switch
     {
         RolDemo.Comprador => "Comprador",
@@ -37,6 +37,8 @@
                        aria-current="@(controlador == "Planificador" && accion == "Recomendaciones" ? "page" : null)">Recomendaciones</a>
                     <a asp-controller="Planificador" asp-action="Index"
                        aria-current="@(controlador == "Planificador" && accion == "Index" ? "page" : null)">Planificador</a>
+                    <a asp-controller="Estadisticas" asp-action="Index"
+                       aria-current="@(controlador == "Estadisticas" ? "page" : null)">Estadísticas</a>
                 }
                 @if (perfil.Rol == RolDemo.Administracion)
                 {

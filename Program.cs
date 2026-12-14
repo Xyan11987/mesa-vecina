@@ -14,6 +14,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<OptimizadorCompra>();
 builder.Services.AddSingleton<RecomendadorCompra>();
 builder.Services.AddSingleton<PlanificadorCompra>();
+builder.Services.AddSingleton<EstadisticasCompra>();
 builder.Services.AddOptions<PesosRecomendacion>().BindConfiguration("Recomendaciones:Pesos")
     .Validate(pesos => pesos.Validos(), "Los pesos deben estar entre 0 y 100 y habilitar al menos un factor general.")
     .ValidateOnStart();

@@ -1,0 +1,149 @@
+@model EstadisticasVista
+@{
+    ViewData["Title"] = "Estadísticas";
+    var maximoMensual = Model.Meses.Count == 0 ? 1 : Math.Max(1, Model.Meses.Max(mes => mes.Gasto));
+}
+<header class="encabezado-pagina">
+    <h1>Mis estadísticas</h1>
+    <p>Gastos y cantidades de tus pedidos entregados, agrupados por fecha de compra.</p>
+</header>
+<form method="get" class="panel controles-plan">
+    <div asp-validation-summary="All"></div>
+    <div class="rejilla-controles">
+        <div class="campo"><label for="desde">Desde</label>
+            <input type="date" name="desde" id="desde" value="@Model.Desde?.ToString("yyyy-MM-dd")"></div>
+        <div class="campo"><label for="hasta">Hasta</label>
+            <input type="date" name="hasta" id="hasta" value="@Model.Hasta?.ToString("yyyy-MM-dd")"></div>
+        <div class="campo"><label for="presupuesto">Presupuesto del periodo (USD)</label>
+            <input type="number" min="0.01" max="99999.99" step="0.01" name="presupuesto" id="presupuesto" value="@Model.Presupuesto"></div>
+    </div>
+    <div class="acciones-formulario"><button type="submit" class="boton">Aplicar filtros</button>
+        <a asp-action="Index" class="enlace">Ver historial completo</a></div>
+</form>
+@if (Model.SinFecha > 0)
+{
+    <p class="nota bloque-plan">@Model.SinFecha pedidos entregados carecen de fecha histórica. Su importe aparece al consultar el historial completo.</p>
+}
+@if (Model.Pedidos == 0)
+{
+    <p class="panel vacio bloque-plan">No hay pedidos entregados en este periodo.</p>
+}
+else
+{
+    <dl class="indicadores bloque-plan">
+        <div class="panel"><dt>Gasto total</dt><dd>@($"${Model.Gasto:0.00}")</dd></div>
+        <div class="panel"><dt>Pedidos entregados</dt><dd>@Model.Pedidos</dd></div>
+        @if (Model.Presupuesto is decimal presupuesto)
+        {
+            <div class="panel"><dt>Presupuesto utilizado</dt><dd>@((100 * Model.Gasto / presupuesto).ToString("0.0")) %</dd></div>
+            <div class="panel"><dt>Saldo del periodo</dt><dd>@($"${presupuesto - Model.Gasto:0.00}")</dd></div>
+        }
+    </dl>
+    <div class="cuadros-estadisticas">
+        <section class="panel grafico">
+            <h2>Gasto mensual</h2>
+            @if (Model.Meses.Count == 0)
+            {
+                <p class="nota">El periodo carece de compras con fecha registrada.</p>
+            }
+            @foreach (var mes in Model.Meses)
+            {
+                <div class="barra-dato"><span>@mes.Nombre</span>
+                    <meter min="0" max="@maximoMensual" value="@mes.Gasto" aria-label="Gasto en @mes.Nombre"></meter>
+                    <strong>@($"${mes.Gasto:0.00}")</strong></div>
+            }
+        </section>
+        <section class="panel grafico">
+            <h2>Distribución del gasto</h2>
+            @foreach (var grupo in Model.Categorias.OrderByDescending(grupo => grupo.Gasto))
+            {
+                <div class="barra-dato"><span>@grupo.Nombre</span>
+                    <meter min="0" max="@Math.Max(1, Model.Gasto)" value="@grupo.Gasto" aria-label="Gasto de @grupo.Nombre"></meter>
+                    <strong>@((Model.Gasto == 0 ? 0 : 100 * grupo.Gasto / Model.Gasto).ToString("0.0")) %</strong></div>
+            }
+        </section>
+    </div>
+    <div class="cuadros-estadisticas bloque-plan">
+        <section>
+            <h2>Cantidades compradas</h2>
+            @if (Model.SinCantidad > 0)
+            {
+                <p class="nota">@Model.SinCantidad pedidos carecen de cantidades verificables.</p>
+            }
+            @if (Model.Cantidades.Count > 0)
+            {
+                <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Cantidades compradas">
+                    <table data-ordenable><thead><tr><th>Unidad de medida</th><th>Cantidad</th><th>Precio medio</th></tr></thead>
+                        <tbody>@foreach (var item in Model.Cantidades)
+                        {
+                            <tr><th scope="row">@item.Unidad</th><td data-numero="@item.Cantidad">@item.Cantidad</td>
+                                <td data-numero="@item.PrecioMedio">@($"${item.PrecioMedio:0.00##}")</td></tr>
+                        }</tbody></table>
+                </div>
+            }
+        </section>
+        <section>
+            <h2>Locales más utilizados</h2>
+            <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Locales más utilizados">
+                <table data-ordenable><thead><tr><th>Local</th><th>Pedidos</th><th>Gasto</th></tr></thead>
+                    <tbody>@foreach (var local in Model.Locales)
+                    {
+                        <tr><th scope="row">@local.Nombre</th><td data-numero="@local.Pedidos">@local.Pedidos</td>
+                            <td data-numero="@local.Gasto">@($"${local.Gasto:0.00}")</td></tr>
+                    }</tbody></table>
+            </div>
+        </section>
+    </div>
+    <section class="bloque-plan">
+        <h2>Categorías más compradas</h2>
+        <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Categorías más compradas">
+            <table data-ordenable><thead><tr><th>Categoría</th><th>Pedidos</th><th>Gasto</th></tr></thead>
+                <tbody>@foreach (var categoria in Model.Categorias)
+                {
+                    <tr><th scope="row">@categoria.Nombre</th><td data-numero="@categoria.Pedidos">@categoria.Pedidos</td>
+                        <td data-numero="@categoria.Gasto">@($"${categoria.Gasto:0.00}")</td></tr>
+                }</tbody></table>
+        </div>
+    </section>
+    <section class="bloque-plan">
+        <h2>Evolución del precio por unidad</h2>
+        @if (Model.Precios.Count == 0)
+        {
+            <p class="nota">Se necesitan compras con fecha, categoría y cantidad registradas.</p>
+        }
+        else
+        {
+            <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Precios por mes">
+                <table data-ordenable><thead><tr><th>Alimento</th><th>Categoría</th><th>Unidad</th><th>Mes</th><th>Pedidos</th>
+                    <th>Precio medio</th></tr></thead><tbody>@foreach (var precio in Model.Precios)
+                    {
+                        <tr><th scope="row">@precio.Alimento</th><td>@precio.Categoria</td><td>@precio.Unidad</td><td>@precio.Mes</td>
+                            <td data-numero="@precio.Pedidos">@precio.Pedidos</td>
+                            <td data-numero="@precio.PrecioMedio">@($"${precio.PrecioMedio:0.00##}")</td></tr>
+                    }</tbody></table>
+            </div>
+        }
+    </section>
+    <section class="bloque-plan">
+        <h2>Diferencias entre locales</h2>
+        <p class="nota">Frente al precio medio más bajo y más alto pagado por el mismo alimento, categoría y unidad.</p>
+        @if (Model.Diferencias.Count == 0)
+        {
+            <p class="panel vacio">Se necesitan compras comparables en al menos dos locales.</p>
+        }
+        else
+        {
+            <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Comparación de precios pagados">
+                <table data-ordenable><thead><tr><th>Alimento</th><th>Categoría</th><th>Unidad</th><th>Local más económico</th>
+                    <th>Local más costoso</th><th>Diferencia por unidad</th></tr></thead><tbody>@foreach (var item in Model.Diferencias)
+                    {
+                        <tr><th scope="row">@item.Alimento</th><td>@item.Categoria</td><td>@item.Unidad</td>
+                            <td data-numero="@item.PrecioEconomico">@item.LocalEconomico · @($"${item.PrecioEconomico:0.00##}")</td>
+                            <td data-numero="@item.PrecioCostoso">@item.LocalCostoso · @($"${item.PrecioCostoso:0.00##}")</td>
+                            <td data-numero="@item.Diferencia">@($"${item.Diferencia:0.00##}")</td></tr>
+                    }</tbody></table>
+            </div>
+        }
+    </section>
+}
+<script src="~/js/orden-tablas.js" asp-append-version="true" defer></script>

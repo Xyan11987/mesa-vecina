@@ -15,3 +15,15 @@
 .dialogo-compra ul { max-height: 18rem; overflow: auto; padding-left: 1.3rem; }
 .dialogo-compra li + li { margin-top: .4rem; }
 .tabla-contenedor button:disabled { opacity: .48; cursor: default; }
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; }
+.indicadores div { padding: 1rem 1.2rem; }
+.indicadores dt { color: var(--muted); }
+.indicadores dd { margin: .25rem 0 0; font-size: 1.65rem; font-weight: 700; color: var(--verde); }
+.cuadros-estadisticas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem; }
+.cuadros-estadisticas > section { min-width: 0; }
+.cuadros-estadisticas h2 { margin-bottom: .75rem; }
+.grafico { padding: 1.15rem; }
+.barra-dato { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr max-content; align-items: center; gap: .5rem; margin-top: .55rem; }
+.barra-dato meter { width: 100%; accent-color: var(--verde); }
+[data-ordenable] [aria-sort="ascending"] button::after { content: " ↑"; }
+[data-ordenable] [aria-sort="descending"] button::after { content: " ↓"; }
