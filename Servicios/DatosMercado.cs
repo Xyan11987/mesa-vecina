@@ -11,6 +11,7 @@ public class DatosMercado
     public List<Publicacion> Publicaciones { get; init; } = [];
     public List<Pedido> Pedidos { get; init; } = [];
     public List<Valoracion> Valoraciones { get; init; } = [];
+    public List<PreferenciasCompra> Preferencias { get; init; } = [];
 
     public void ActualizarEsquema()
     {
