@@ -1,0 +1,78 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace MesaVecina.Models;
+
+public enum PrioridadCompra
+{
+    Equilibrio,
+    Precio,
+    Reputacion,
+    Excedente,
+    Presupuesto
+}
+
+public class ConsultaCompra : IValidatableObject
+{
+    [Required, Range(1, 50000)]
+    public int? Cantidad { get; init; }
+
+    [Required, Range(typeof(decimal), "0.01", "99999.99")]
+    public decimal? Presupuesto { get; init; }
+
+    [Required, EnumDataType(typeof(UnidadAlimento))]
+    public UnidadAlimento? Unidad { get; init; }
+
+    public CategoriaComida[]? Categorias { get; init; }
+
+    [EnumDataType(typeof(PrioridadCompra))]
+    public PrioridadCompra Prioridad { get; init; }
+    public DateOnly? Dia { get; init; }
+    public TimeOnly? Desde { get; init; }
+    public TimeOnly? Hasta { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Presupuesto is decimal precio && precio != decimal.Round(precio, 2))
+        {
+            yield return new("Usa hasta dos decimales para el presupuesto.", [nameof(Presupuesto)]);
+        }
+        if (Categorias is { } categorias && (categorias.Length > Enum.GetValues<CategoriaComida>().Length ||
+            categorias.Any(categoria => !Enum.IsDefined(categoria))))
+        {
+            yield return new("Elige categorías válidas.", [nameof(Categorias)]);
+        }
+        if ((Desde is not null || Hasta is not null) &&
+            (Dia is null || Desde is null || Hasta is null || Desde >= Hasta))
+        {
+            yield return new("Indica el día y un horario de retiro con inicio anterior al fin.", [nameof(Desde)]);
+        }
+    }
+
+    public (DateTimeOffset Desde, DateTimeOffset Hasta)? Horario()
+    {
+        if (Dia is not { } dia)
+        {
+            return null;
+        }
+        return (new(dia.ToDateTime(Desde ?? TimeOnly.MinValue), VentanaRetiro.HoraEcuador),
+            new(dia.ToDateTime(Hasta ?? TimeOnly.MaxValue), VentanaRetiro.HoraEcuador));
+    }
+
+    public bool AdmiteCategoria(CategoriaComida categoria) =>
+        Categorias is not { Length: > 0 } || Categorias.Contains(categoria);
+}
+
+public record LoteCompra(int Id, int Cantidad, decimal Precio, decimal Reputacion, decimal Puntuacion);
+
+public record EscenarioCompra(
+    string Nombre, int[] Lotes, int Cantidad, decimal Coste, decimal Saldo, int Faltante, int Excedente,
+    decimal Cobertura, decimal? PrecioUnitario, decimal PresupuestoUtilizado, decimal Reputacion, decimal Puntuacion,
+    bool Viable);
+
+public record ResultadoOptimizacion(
+    IReadOnlyList<EscenarioCompra> Individuales,
+    IReadOnlyList<EscenarioCompra> Escenarios,
+    EscenarioCompra? Parcial,
+    long CantidadDisponible,
+    decimal? PresupuestoAdicional,
+    bool BusquedaCompleta);
