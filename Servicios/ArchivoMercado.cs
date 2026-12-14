@@ -19,7 +19,7 @@ public class ArchivoMercado(IWebHostEnvironment entorno, IConfiguration configur
     {
         lock (bloqueo)
         {
-            return consulta(Cargar());
+            return consulta(Cargar(out _));
         }
     }
 
@@ -27,10 +27,14 @@ public class ArchivoMercado(IWebHostEnvironment entorno, IConfiguration configur
     {
         lock (bloqueo)
         {
-            var datos = Cargar();
+            var datos = Cargar(out var requiereRespaldo);
             var error = cambio(datos);
             if (error is null)
             {
+                if (requiereRespaldo && !File.Exists(ruta + ".v1.bak"))
+                {
+                    File.Copy(ruta, ruta + ".v1.bak");
+                }
                 Guardar(datos);
             }
 
@@ -38,15 +42,21 @@ public class ArchivoMercado(IWebHostEnvironment entorno, IConfiguration configur
         }
     }
 
-    private DatosMercado Cargar()
+    private DatosMercado Cargar(out bool requiereRespaldo)
     {
-        if (!File.Exists(ruta))
+        var existe = File.Exists(ruta);
+        var datos = existe
+            ? JsonSerializer.Deserialize<DatosMercado>(File.ReadAllText(ruta), Opciones)
+                ?? throw new InvalidDataException("El archivo de Mesa Vecina no contiene datos.")
+            : configuracion.GetValue("Mercado:DatosDemo", true) ? DatosMercado.CrearEjemplos() : new DatosMercado();
+        if (datos.Version > DatosMercado.VersionActual)
         {
-            return DatosMercado.CrearEjemplos();
+            throw new InvalidDataException("El archivo requiere una versión más reciente de Mesa Vecina.");
         }
 
-        return JsonSerializer.Deserialize<DatosMercado>(File.ReadAllText(ruta), Opciones)
-            ?? throw new InvalidDataException("El archivo de Mesa Vecina no contiene datos.");
+        requiereRespaldo = existe && datos.Version < DatosMercado.VersionActual;
+        datos.ActualizarEsquema();
+        return datos;
     }
 
     private void Guardar(DatosMercado datos)

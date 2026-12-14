@@ -45,7 +45,7 @@
                 <article class="tarjeta-oferta">
                     <a class="tarjeta-enlace" asp-action="Detalle" asp-route-id="@publicacion.Id">
                         <div class="foto foto-@publicacion.Foto">
-                            <span class="estado @(oferta.Estado is null ? "estado-disponible" : "estado-reservado")">@oferta.EstadoTexto</span>
+                            <span class="estado @(oferta.Disponible ? "estado-disponible" : "estado-reservado")">@oferta.EstadoTexto</span>
                         </div>
                         <div class="tarjeta-contenido">
                             <div class="tarjeta-categoria">@publicacion.Categoria</div>
@@ -53,7 +53,7 @@
                                 <h3>@publicacion.Titulo</h3>
                                 <strong>@($"${publicacion.Precio:0.00}")</strong>
                             </div>
-                            <p>Por @oferta.Vendedor.Nombre · @publicacion.Retiro</p>
+                            <p>@(oferta.Local?.Nombre ?? oferta.Vendedor.Nombre) · @publicacion.Retiro</p>
                             @if (oferta.Reputacion.Fiabilidad is double fiabilidad)
                             {
                                 <p class="puntuacion">★ @fiabilidad.ToString("0.0") de fiabilidad</p>

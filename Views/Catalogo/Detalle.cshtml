@@ -14,6 +14,12 @@
         <p class="descripcion">@publicacion.Descripcion</p>
         <dl class="datos">
             <div><dt>Vendedor</dt><dd>@Model.Vendedor.Nombre</dd></div>
+            <div><dt>Local</dt><dd>@(Model.Local?.Nombre ?? "Sin local registrado")</dd></div>
+            <div><dt>Cantidad</dt><dd>@(publicacion.Cantidad is int cantidad ? $"{cantidad} {publicacion.Unidad}" : "Sin cantidad registrada")</dd></div>
+            @if (publicacion.PrecioUnitario is decimal unitario)
+            {
+                <div><dt>Precio por unidad de medida</dt><dd>@($"${unitario:0.00##}")</dd></div>
+            }
             <div><dt>Punto y horario de retiro</dt><dd>@publicacion.Retiro</dd></div>
             <div><dt>Precio del lote</dt><dd class="precio">@($"${publicacion.Precio:0.00}")</dd></div>
         </dl>
@@ -21,7 +27,7 @@
         {
             <p class="puntuacion">★ Sabor @(Model.Reputacion.Sabor?.ToString("0.0"))/5 · Fiabilidad @(Model.Reputacion.Fiabilidad?.ToString("0.0"))/5 (@Model.Reputacion.Cantidad)</p>
         }
-        @if (perfil.Rol == RolDemo.Comprador && Model.Estado is null)
+        @if (perfil.Rol == RolDemo.Comprador && Model.Disponible)
         {
             <form asp-controller="Pedidos" asp-action="Reservar" asp-route-id="@publicacion.Id" method="post">
                 <button class="boton" type="submit">Reservar lote</button>

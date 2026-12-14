@@ -12,7 +12,7 @@ public class AdministracionController(Mercado mercado) : Controller
     public IActionResult Index() => EsAdministracion ? View(mercado.Administracion()) : StatusCode(403);
 
     [HttpGet]
-    public IActionResult Crear() => EsAdministracion ? View(new PublicacionFormulario()) : StatusCode(403);
+    public IActionResult Crear() => EsAdministracion ? Formulario(new PublicacionFormulario()) : StatusCode(403);
 
     [HttpPost]
     public IActionResult Crear(PublicacionFormulario formulario)
@@ -24,14 +24,14 @@ public class AdministracionController(Mercado mercado) : Controller
 
         if (!ModelState.IsValid)
         {
-            return View(formulario);
+            return Formulario(formulario);
         }
 
         var error = mercado.GuardarPublicacion(null, formulario);
         if (error is not null)
         {
             ModelState.AddModelError("", error);
-            return View(formulario);
+            return Formulario(formulario);
         }
 
         TempData["Mensaje"] = "Publicación creada. Ya aparece en el catálogo.";
@@ -48,7 +48,7 @@ public class AdministracionController(Mercado mercado) : Controller
 
         var oferta = mercado.BuscarOferta(id);
         ViewData["PublicacionId"] = id;
-        return oferta is null ? NotFound() : View(PublicacionFormulario.Desde(oferta.Publicacion));
+        return oferta is null ? NotFound() : Formulario(PublicacionFormulario.ParaEditar(oferta.Publicacion));
     }
 
     [HttpPost]
@@ -70,14 +70,14 @@ public class AdministracionController(Mercado mercado) : Controller
         ModelState.Remove(nameof(formulario.VendedorId));
         if (!ModelState.IsValid)
         {
-            return View(formulario);
+            return Formulario(formulario);
         }
 
         var error = mercado.GuardarPublicacion(id, formulario);
         if (error is not null)
         {
             ModelState.AddModelError("", error);
-            return View(formulario);
+            return Formulario(formulario);
         }
 
         TempData["Mensaje"] = "Cambios guardados.";
@@ -105,5 +105,11 @@ public class AdministracionController(Mercado mercado) : Controller
 
         TempData["Mensaje"] = visible.Value ? "Publicación visible." : "Publicación ocultada del catálogo.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private ViewResult Formulario(PublicacionFormulario formulario)
+    {
+        ViewData["Locales"] = mercado.Locales();
+        return View(formulario);
     }
 }

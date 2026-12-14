@@ -2,18 +2,22 @@ using MesaVecina.Models;
 
 namespace MesaVecina.Servicios;
 
-public class Mercado(ArchivoMercado archivo)
+public class Mercado(ArchivoMercado archivo, TimeProvider reloj)
 {
+    public IReadOnlyList<Establecimiento> Locales() => archivo.Leer(datos => datos.Locales
+        .OrderBy(local => local.Nombre).ThenBy(local => local.Id).ToList());
+
     public IReadOnlyList<OfertaVista> Catalogo(CategoriaComida? categoria) => archivo.Leer(datos =>
-        CargarOfertas(datos)
+        CargarOfertas(datos, reloj.GetUtcNow())
             .Where(oferta => oferta.Publicacion.Visible && oferta.Estado != EstadoPedido.Entregado)
             .Where(oferta => categoria is null || oferta.Publicacion.Categoria == categoria)
             .ToList());
 
-    public IReadOnlyList<OfertaVista> Administracion() => archivo.Leer(datos => CargarOfertas(datos).ToList());
+    public IReadOnlyList<OfertaVista> Administracion() =>
+        archivo.Leer(datos => CargarOfertas(datos, reloj.GetUtcNow()).ToList());
 
     public OfertaVista? BuscarOferta(int id) =>
-        archivo.Leer(datos => CargarOfertas(datos).FirstOrDefault(oferta => oferta.Publicacion.Id == id));
+        archivo.Leer(datos => CargarOfertas(datos, reloj.GetUtcNow()).FirstOrDefault(oferta => oferta.Publicacion.Id == id));
 
     public string? GuardarPublicacion(int? id, PublicacionFormulario formulario) => archivo.Modificar(datos =>
     {
@@ -29,15 +33,46 @@ public class Mercado(ArchivoMercado archivo)
             return "Elige un perfil de vendedor.";
         }
 
+        var local = datos.Locales.Find(item => item.Id == formulario.LocalId && item.VendedorId == vendedorId);
+        if (local is null)
+        {
+            return "Elige un establecimiento que corresponda al vendedor.";
+        }
+
         if (formulario.Precio is not decimal precio || precio != decimal.Round(precio, 2))
         {
             return "Escribe un precio con hasta dos decimales.";
         }
 
+        if (formulario.Cantidad is not > 0 || formulario.Unidad is not { } unidad ||
+            (unidad == UnidadAlimento.Racion && formulario.Raciones is int raciones && raciones != formulario.Cantidad))
+        {
+            return "Indica la cantidad y unidad del lote. Si usas raciones, ambos campos deben coincidir.";
+        }
+
+        if (formulario.Dia is not { } dia || formulario.Desde is not { } desde || formulario.Hasta is not { } hasta)
+        {
+            return "Indica el día y el horario de retiro.";
+        }
+        var retiro = VentanaRetiro.Crear(formulario.Direccion, dia, desde, hasta);
+        var ahora = reloj.GetUtcNow();
+        if (!retiro.Valida || (anterior is null && retiro.Hasta <= ahora))
+        {
+            return "El retiro debe tener una dirección y terminar después de la hora de inicio. Al publicar, debe estar vigente.";
+        }
+
         var publicacionId = id ?? (datos.Publicaciones.Select(item => item.Id).DefaultIfEmpty().Max() + 1);
         var publicacion = new Publicacion(
             publicacionId, vendedorId, formulario.Titulo.Trim(), formulario.Descripcion.Trim(),
-            formulario.Categoria, precio, formulario.Retiro.Trim(), formulario.Foto, anterior?.Visible ?? true);
+            formulario.Categoria, precio, retiro.Descripcion, formulario.Foto, anterior?.Visible ?? true)
+        {
+            LocalId = local.Id,
+            Cantidad = formulario.Cantidad,
+            Unidad = unidad,
+            Raciones = unidad == UnidadAlimento.Racion ? formulario.Cantidad : formulario.Raciones,
+            RetiroProgramado = retiro,
+            PublicadaEn = anterior is null ? ahora : anterior.PublicadaEn
+        };
 
         if (anterior is null)
         {
@@ -65,19 +100,24 @@ public class Mercado(ArchivoMercado archivo)
 
     public (int Id, string? Error) Reservar(int publicacionId, PerfilDemo comprador)
     {
+        if (comprador.Rol != RolDemo.Comprador)
+        {
+            return (0, "Esta operación requiere un perfil comprador.");
+        }
         var pedidoId = 0;
         var error = archivo.Modificar(datos =>
         {
             var publicacion = datos.Publicaciones.Find(item => item.Id == publicacionId && item.Visible);
-            if (publicacion is null || datos.Pedidos.Any(pedido => pedido.PublicacionId == publicacionId))
+            var ahora = reloj.GetUtcNow();
+            if (publicacion is null || RetiroVencido(publicacion, ahora) ||
+                datos.Pedidos.Any(pedido => pedido.PublicacionId == publicacionId))
             {
                 return "Este lote ya no está disponible.";
             }
 
             pedidoId = datos.Pedidos.Select(pedido => pedido.Id).DefaultIfEmpty().Max() + 1;
-            datos.Pedidos.Add(new Pedido(
-                pedidoId, publicacion.Id, comprador.Id, publicacion.VendedorId,
-                publicacion.Titulo, publicacion.Precio, publicacion.Retiro, EstadoPedido.Reservado));
+            var local = datos.Locales.Find(item => item.Id == publicacion.LocalId);
+            datos.Pedidos.Add(Pedido.Reservar(pedidoId, publicacion, local, comprador.Id, ahora));
             return null;
         });
 
@@ -116,7 +156,10 @@ public class Mercado(ArchivoMercado archivo)
             return "El pedido ya se marcó como entregado.";
         }
 
-        datos.Pedidos[indice] = datos.Pedidos[indice] with { Estado = EstadoPedido.Entregado };
+        datos.Pedidos[indice] = datos.Pedidos[indice] with
+        {
+            Estado = EstadoPedido.Entregado, FechaEntrega = reloj.GetUtcNow()
+        };
         return null;
     });
 
@@ -147,19 +190,30 @@ public class Mercado(ArchivoMercado archivo)
     private static bool Participa(Pedido pedido, PerfilDemo perfil) =>
         pedido.CompradorId == perfil.Id || pedido.VendedorId == perfil.Id;
 
-    private static IEnumerable<OfertaVista> CargarOfertas(DatosMercado datos)
+    internal static bool RetiroVencido(Publicacion oferta, DateTimeOffset ahora) =>
+        oferta.RetiroProgramado is { } retiro && (!retiro.Valida || retiro.Hasta <= ahora);
+
+    internal static IEnumerable<OfertaVista> CargarOfertas(DatosMercado datos, DateTimeOffset ahora)
     {
+        var pedidos = datos.Pedidos.ToLookup(pedido => pedido.PublicacionId);
+        var locales = datos.Locales.ToDictionary(local => local.Id);
+        var valoraciones = datos.Valoraciones.ToLookup(valoracion => valoracion.DestinatarioId);
         return datos.Publicaciones.OrderByDescending(publicacion => publicacion.Id).Select(publicacion =>
             new OfertaVista(
                 publicacion,
                 PerfilDemo.Buscar(publicacion.VendedorId)!,
-                datos.Pedidos.Find(pedido => pedido.PublicacionId == publicacion.Id)?.Estado,
-                ObtenerReputacion(datos, publicacion.VendedorId)));
+                pedidos[publicacion.Id].FirstOrDefault()?.Estado,
+                ObtenerReputacion(valoraciones[publicacion.VendedorId]),
+                locales.GetValueOrDefault(publicacion.LocalId ?? 0),
+                RetiroVencido(publicacion, ahora)));
     }
 
-    private static Reputacion ObtenerReputacion(DatosMercado datos, int perfilId)
+    private static Reputacion ObtenerReputacion(DatosMercado datos, int perfilId) =>
+        ObtenerReputacion(datos.Valoraciones.Where(valoracion => valoracion.DestinatarioId == perfilId));
+
+    internal static Reputacion ObtenerReputacion(IEnumerable<Valoracion> valoraciones)
     {
-        var recibidas = datos.Valoraciones.Where(valoracion => valoracion.DestinatarioId == perfilId).ToList();
+        var recibidas = valoraciones.ToList();
         return new Reputacion(
             recibidas.Count,
             recibidas.Average(valoracion => (double?)valoracion.Sabor),

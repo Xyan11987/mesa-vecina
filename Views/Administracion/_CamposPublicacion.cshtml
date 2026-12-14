@@ -1,5 +1,5 @@
 @model PublicacionFormulario
-<div asp-validation-summary="ModelOnly"></div>
+<div asp-validation-summary="All"></div>
 <div class="campo">
     <label asp-for="Titulo">Nombre de la oferta</label>
     <input asp-for="Titulo" required maxlength="70" placeholder="Ej. Empanadas de queso">
@@ -22,10 +22,40 @@
         <span asp-validation-for="Precio"></span>
     </div>
 </div>
+<div class="campos-dos">
+    <div class="campo">
+        <label asp-for="Cantidad">Cantidad por lote</label>
+        <input asp-for="Cantidad" type="number" min="1" max="10000" required>
+    </div>
+    <div class="campo">
+        <label asp-for="Unidad">Unidad de medida</label>
+        <select asp-for="Unidad" asp-items="Html.GetEnumSelectList<UnidadAlimento>()" required>
+            <option value="">Selecciona una unidad</option>
+        </select>
+    </div>
+    <div class="campo">
+        <label asp-for="Raciones">Raciones equivalentes (opcional)</label>
+        <input asp-for="Raciones" type="number" min="1" max="10000">
+    </div>
+    <div class="campo">
+        <label asp-for="LocalId">Establecimiento</label>
+        <select asp-for="LocalId" required>
+            <option value="">Selecciona un establecimiento</option>
+            @foreach (var local in (IReadOnlyList<Establecimiento>)ViewData["Locales"]!)
+            {
+                <option value="@local.Id">@local.Nombre · @PerfilDemo.Buscar(local.VendedorId)?.Nombre</option>
+            }
+        </select>
+    </div>
+</div>
 <div class="campo">
-    <label asp-for="Retiro">Lugar y horario de retiro</label>
-    <input asp-for="Retiro" required maxlength="90" placeholder="Ej. Urdesa · 17:00 a 19:00">
-    <span asp-validation-for="Retiro"></span>
+    <label asp-for="Direccion">Dirección de retiro</label>
+    <input asp-for="Direccion" required maxlength="90" placeholder="Ej. Urdesa, calle y número">
+</div>
+<div class="campos-dos">
+    <div class="campo"><label asp-for="Dia">Día de retiro</label><input asp-for="Dia" type="date" required></div>
+    <div class="campo"><label asp-for="Desde">Desde (hora de Ecuador)</label><input asp-for="Desde" type="time" required></div>
+    <div class="campo"><label asp-for="Hasta">Hasta (hora de Ecuador)</label><input asp-for="Hasta" type="time" required></div>
 </div>
 <div class="campos-dos">
     <div class="campo">

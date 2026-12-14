@@ -4,9 +4,17 @@ public record OfertaVista(
     Publicacion Publicacion,
     PerfilDemo Vendedor,
     EstadoPedido? Estado,
-    Reputacion Reputacion)
+    Reputacion Reputacion,
+    Establecimiento? Local,
+    bool Vencida)
 {
-    public string EstadoTexto => Estado?.ToString() ?? "Disponible";
+    public bool Disponible => Publicacion.Visible && Estado is null && !Vencida;
+    public string EstadoTexto => Estado switch
+    {
+        EstadoPedido.Entregado => "Agotada",
+        EstadoPedido.Reservado => "Reservada",
+        _ => Vencida ? "Vencida" : "Disponible"
+    };
 }
 
 public record CatalogoVista(IReadOnlyList<OfertaVista> Ofertas, CategoriaComida? Categoria);

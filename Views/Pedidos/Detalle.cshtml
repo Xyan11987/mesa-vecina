@@ -21,6 +21,9 @@
             <div><dt>@(esComprador ? "Vendedor" : "Comprador")</dt><dd>@Model.Contraparte.Nombre</dd></div>
             <div><dt>Punto y horario de retiro</dt><dd>@pedido.Retiro</dd></div>
             <div><dt>Precio acordado</dt><dd class="precio">@($"${pedido.PrecioAcordado:0.00}")</dd></div>
+            <div><dt>Local</dt><dd>@(pedido.LocalNombre ?? "Sin registro histórico")</dd></div>
+            <div><dt>Cantidad</dt><dd>@(pedido.Cantidad is int cantidad ? $"{cantidad} {pedido.Unidad}" : "Sin registro histórico")</dd></div>
+            <div><dt>Fecha de compra</dt><dd>@(pedido.FechaPedido?.ToOffset(VentanaRetiro.HoraEcuador).ToString("dd/MM/yyyy HH:mm") ?? "Sin registro histórico")</dd></div>
         </dl>
         @if (Model.Reputacion.Fiabilidad is double fiabilidad)
         {
