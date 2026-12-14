@@ -46,6 +46,10 @@ public class ConsultaCompra : IValidatableObject
         {
             yield return new("Indica el día y un horario de retiro con inicio anterior al fin.", [nameof(Desde)]);
         }
+        if (Dia is { Year: < 2000 or > 2100 })
+        {
+            yield return new("El día de retiro debe estar entre los años 2000 y 2100.", [nameof(Dia)]);
+        }
     }
 
     public (DateTimeOffset Desde, DateTimeOffset Hasta)? Horario()
@@ -71,8 +75,24 @@ public record EscenarioCompra(
 
 public record ResultadoOptimizacion(
     IReadOnlyList<EscenarioCompra> Individuales,
+    IReadOnlyList<EscenarioCompra> Combinaciones,
     IReadOnlyList<EscenarioCompra> Escenarios,
     EscenarioCompra? Parcial,
     long CantidadDisponible,
     decimal? PresupuestoAdicional,
     bool BusquedaCompleta);
+
+public record OfertaCompra(int Id, long Revision, string Nombre, int? LocalId, string? Local,
+    string Categoria, int? Cantidad, string? Unidad, decimal Precio, decimal? PrecioUnitario,
+    decimal? Reputacion, string Disponibilidad, bool AjustaPresupuesto, bool Elegible, string? Motivo,
+    string Retiro, decimal Puntuacion);
+
+public record VistaSimulacion(int CompradorId, ResultadoOptimizacion Resultado, IReadOnlyList<OfertaCompra> Ofertas,
+    bool Personalizado, IReadOnlyList<RecomendacionLocal> Locales);
+
+public record LoteConfirmado(int Id, decimal Precio, long Revision);
+
+public record ConfirmacionCompra([property: Required] ConsultaCompra? Consulta,
+    [property: Required, MinLength(1)] LoteConfirmado[]? Lotes, int CompradorId);
+
+public record ResultadoConfirmacion(IReadOnlyList<int> Pedidos, string? Error);

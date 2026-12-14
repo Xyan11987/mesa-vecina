@@ -67,6 +67,7 @@ public class Mercado(ArchivoMercado archivo, TimeProvider reloj)
             formulario.Categoria, precio, retiro.Descripcion, formulario.Foto, anterior?.Visible ?? true)
         {
             LocalId = local.Id,
+            Revision = (anterior?.Revision ?? 0) + 1,
             Cantidad = formulario.Cantidad,
             Unidad = unidad,
             Raciones = unidad == UnidadAlimento.Racion ? formulario.Cantidad : formulario.Raciones,
@@ -126,6 +127,64 @@ public class Mercado(ArchivoMercado archivo, TimeProvider reloj)
 
     public IReadOnlyList<Pedido> MisPedidos(PerfilDemo perfil) => archivo.Leer(datos =>
         datos.Pedidos.Where(pedido => Participa(pedido, perfil)).OrderByDescending(pedido => pedido.Id).ToList());
+
+    public ResultadoConfirmacion ConfirmarCompra(ConfirmacionCompra confirmacion, PerfilDemo comprador)
+    {
+        if (comprador.Rol != RolDemo.Comprador || comprador.Id != confirmacion.CompradorId)
+        {
+            return new([], "El perfil cambió. Vuelve a simular la compra con tu perfil actual.");
+        }
+        var lotes = confirmacion.Lotes!;
+        if (lotes.Length == 0 || lotes.Select(lote => lote.Id).Distinct().Count() != lotes.Length)
+        {
+            return new([], "Selecciona al menos un lote y usa cada lote una sola vez.");
+        }
+
+        var consulta = confirmacion.Consulta!;
+        var creados = new List<int>();
+        var error = archivo.Modificar(datos =>
+        {
+            var ahora = reloj.GetUtcNow();
+            var ofertas = CargarOfertas(datos, ahora).ToDictionary(oferta => oferta.Publicacion.Id);
+            var seleccion = new List<OfertaVista>();
+            var horario = consulta.Horario();
+            foreach (var lote in lotes)
+            {
+                if (!ofertas.TryGetValue(lote.Id, out var oferta) ||
+                    PlanificadorCompra.MotivoExclusion(oferta, consulta, horario, ahora) is not null ||
+                    oferta.Publicacion.Precio != lote.Precio || oferta.Publicacion.Revision != lote.Revision)
+                {
+                    return $"El lote #{lote.Id} cambió o dejó de estar disponible. Actualiza la simulación.";
+                }
+                seleccion.Add(oferta);
+            }
+            var cantidad = seleccion.Sum(oferta => (long)oferta.Publicacion.CantidadEn(consulta.Unidad!.Value)!.Value);
+            if (cantidad < consulta.Cantidad || seleccion.Sum(oferta => oferta.Publicacion.Precio) > consulta.Presupuesto)
+            {
+                return "El escenario debe cubrir la cantidad solicitada dentro del presupuesto.";
+            }
+
+            var siguiente = datos.Pedidos.Select(pedido => pedido.Id).DefaultIfEmpty().Max() + 1;
+            foreach (var oferta in seleccion)
+            {
+                datos.Pedidos.Add(Pedido.Reservar(siguiente, oferta.Publicacion, oferta.Local, comprador.Id, ahora));
+                creados.Add(siguiente++);
+            }
+            return null;
+        });
+        return new(creados, error);
+    }
+
+    public PreferenciasCompra? Preferencias(int compradorId) =>
+        archivo.Leer(datos => datos.Preferencias.Find(item => item.CompradorId == compradorId));
+
+    public string? GuardarPreferencias(int compradorId, ConsultaCompra consulta) => archivo.Modificar(datos =>
+    {
+        datos.Preferencias.RemoveAll(item => item.CompradorId == compradorId);
+        datos.Preferencias.Add(new(compradorId, consulta.Unidad!.Value, consulta.Categorias?.Distinct().ToArray() ?? [],
+            consulta.Prioridad));
+        return null;
+    });
 
     public PedidoVista? BuscarPedido(int id, PerfilDemo perfil) => archivo.Leer(datos =>
     {

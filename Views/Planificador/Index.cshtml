@@ -1,0 +1,120 @@
+@model PreferenciasCompra
+@{
+    ViewData["Title"] = "Planificador de compras";
+    var unidad = Model?.Unidad ?? UnidadAlimento.Racion;
+    var prioridad = Model?.Prioridad ?? PrioridadCompra.Equilibrio;
+}
+<div id="planificador" data-simular="@Url.Action("Simular")" data-confirmar="@Url.Action("Confirmar")"
+     data-preferencias="@Url.Action("Preferencias")">
+    <header class="encabezado-pagina">
+        <h1>Planificador de compras</h1>
+        <p>Combina lotes completos según tu presupuesto, cantidad y horario de retiro.</p>
+    </header>
+    <noscript><p class="aviso error">Activa JavaScript para usar el planificador.</p></noscript>
+    <form class="panel controles-plan" id="criterios">
+        @Html.AntiForgeryToken()
+        <div class="rejilla-controles">
+            <div class="campo"><label for="cantidad">Cantidad requerida</label>
+                <input id="cantidad" type="number" min="1" max="50000" step="1" required value="100"></div>
+            <div class="campo"><label for="unidad">Unidad de medida</label>
+                <select id="unidad">
+                    <option value="1" selected="@(unidad == UnidadAlimento.Racion)">Raciones</option>
+                    <option value="2" selected="@(unidad == UnidadAlimento.Unidad)">Unidades</option>
+                    <option value="3" selected="@(unidad == UnidadAlimento.Gramo)">Gramos</option>
+                    <option value="4" selected="@(unidad == UnidadAlimento.Mililitro)">Mililitros</option>
+                </select></div>
+            <div class="campo"><label for="presupuesto">Presupuesto máximo (USD)</label>
+                <input id="presupuesto" type="number" min="0.01" max="99999.99" step="0.01" required value="150"></div>
+            <div class="campo"><label for="prioridad">Prioridad</label>
+                <select id="prioridad">
+                    <option value="0" selected="@(prioridad == PrioridadCompra.Equilibrio)">Mejor equilibrio</option>
+                    <option value="1" selected="@(prioridad == PrioridadCompra.Precio)">Menor precio</option>
+                    <option value="2" selected="@(prioridad == PrioridadCompra.Reputacion)">Mejor reputación</option>
+                    <option value="3" selected="@(prioridad == PrioridadCompra.Excedente)">Menor excedente</option>
+                    <option value="4" selected="@(prioridad == PrioridadCompra.Presupuesto)">Mayor uso del presupuesto</option>
+                </select></div>
+        </div>
+        <fieldset class="categorias-plan">
+            <legend>Categorías</legend>
+            @foreach (var categoria in Enum.GetValues<CategoriaComida>())
+            {
+                <label><input type="checkbox" name="categoria" value="@((int)categoria)"
+                    checked="@(Model?.Categorias.Contains(categoria) == true)"> @categoria</label>
+            }
+        </fieldset>
+        <div class="rejilla-controles">
+            <div class="campo"><label for="dia">Día de retiro (opcional)</label>
+                <input id="dia" type="date" min="2000-01-01" max="2100-12-31"></div>
+            <div class="campo"><label for="desde">Desde (hora de Ecuador)</label><input id="desde" type="time"></div>
+            <div class="campo"><label for="hasta">Hasta (hora de Ecuador)</label><input id="hasta" type="time"></div>
+        </div>
+        <div class="acciones-formulario">
+            <button class="boton" type="submit">Actualizar resultados</button>
+            <button class="enlace" id="guardar-preferencias" type="button">Guardar categorías, unidad y prioridad</button>
+        </div>
+    </form>
+    <p id="estado-plan" class="nota estado-plan" role="status" aria-live="polite"></p>
+    <section id="resultados-plan" hidden>
+        <div id="diagnostico-plan" class="aviso" hidden></div>
+        <section id="comparador" class="bloque-plan" aria-labelledby="titulo-comparador">
+            <div class="encabezado-seccion">
+                <div><h2 id="titulo-comparador">Comparador de escenarios</h2>
+                    <p>La diferencia se calcula frente a la alternativa viable de menor coste.</p></div>
+                <div class="campo"><label for="orden-escenarios">Ordenar escenarios</label>
+                    <select id="orden-escenarios">
+                        <option value="prioridad">Prioridad elegida</option><option value="coste">Menor coste</option>
+                        <option value="excedente">Menor excedente</option><option value="reputacion">Mayor reputación</option>
+                        <option value="cobertura">Mayor cobertura</option>
+                    </select></div>
+            </div>
+            <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Comparador de escenarios">
+                <table><thead><tr><th>Escenario</th><th>Cantidad</th><th>Coste</th><th>Coste medio</th>
+                    <th>Usado</th><th>Saldo</th><th>Faltante</th><th>Excedente</th><th>Cobertura</th><th>Reputación</th>
+                    <th>Diferencia</th><th>Acción</th></tr></thead><tbody id="filas-escenarios"></tbody></table>
+            </div>
+        </section>
+        <section class="bloque-plan" aria-labelledby="titulo-combos">
+            <h2 id="titulo-combos">Alternativas con cobertura completa</h2>
+            <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Alternativas con cobertura completa">
+                <table><thead><tr><th>Alternativa</th><th>Lotes</th><th>Locales</th><th>Cantidad</th><th>Coste</th>
+                    <th>Saldo</th><th>Excedente</th><th>Cobertura</th><th>Puntuación</th><th>Acción</th></tr></thead>
+                    <tbody id="filas-combos"></tbody></table>
+            </div>
+        </section>
+        <section class="bloque-plan" aria-labelledby="titulo-lotes-plan">
+            <div class="encabezado-seccion">
+                <div><h2 id="titulo-lotes-plan">Ofertas del catálogo</h2><p>Marca lotes para armar tu selección manual.</p></div>
+                <div class="campo"><label for="orden-lotes">Ordenar ofertas</label>
+                    <select id="orden-lotes">
+                        <option value="elegibilidad">Compatibilidad</option><option value="precio">Menor precio</option>
+                        <option value="precioUnitario">Menor precio unitario</option><option value="reputacion">Mayor reputación</option>
+                    </select></div>
+            </div>
+            <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Ofertas del catálogo">
+                <table><thead><tr><th>Elegir</th><th>Local</th><th>Alimento</th><th>Categoría</th><th>Cantidad</th>
+                    <th>Unidad</th><th>Precio</th><th>Precio unitario</th><th>Reputación</th><th>Disponibilidad</th>
+                    <th>Presupuesto</th><th>Retiro</th></tr></thead><tbody id="filas-ofertas"></tbody></table>
+            </div>
+        </section>
+        <section class="bloque-plan" aria-labelledby="titulo-ranking">
+            <h2 id="titulo-ranking">Recomendaciones de locales</h2>
+            <p class="nota" id="modo-recomendacion"></p>
+            <div class="panel tabla-contenedor" tabindex="0" role="region" aria-label="Recomendaciones de locales">
+                <table><thead><tr><th>Local</th><th>Mis pedidos</th><th>Valoraciones</th><th>Precio medio por lote</th>
+                    <th>Puntuación</th><th>Motivos</th><th>Lotes disponibles</th></tr></thead>
+                    <tbody id="filas-ranking"></tbody></table>
+            </div>
+        </section>
+    </section>
+    <dialog class="panel dialogo-compra" id="dialogo-compra" aria-labelledby="titulo-confirmar">
+        <h2 id="titulo-confirmar">Confirma tu reserva</h2>
+        <p id="resumen-confirmacion"></p>
+        <ul id="lista-confirmacion"></ul>
+        <p class="nota">Cada lote confirmado se registrará como un pedido reservado.</p>
+        <div class="acciones-formulario">
+            <button type="button" class="boton" id="confirmar-compra">Confirmar reserva</button>
+            <form method="dialog"><button class="enlace" id="cancelar-compra">Volver a la simulación</button></form>
+        </div>
+    </dialog>
+</div>
+<script src="~/js/planificador.js" asp-append-version="true" defer></script>

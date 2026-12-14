@@ -1,0 +1,17 @@
+.controles-plan { padding: clamp(1rem, 3vw, 1.6rem); }
+.rejilla-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 1rem; }
+.categorias-plan { border: 0; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.categorias-plan legend { font-weight: 700; margin-bottom: .5rem; }
+.categorias-plan label { display: flex; align-items: center; gap: .4rem; }
+.categorias-plan input, .tabla-contenedor input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #37634a; }
+.bloque-plan { margin-block: 1.65rem; scroll-margin-top: 1rem; }
+.bloque-plan h2 { margin-bottom: .55rem; }
+.estado-plan { min-height: 1.5em; margin-block: .65rem; }
+.tabla-contenedor td small { display: block; color: #515e54; margin-top: .3rem; }
+.estado-agotado { color: #3c4650; background: #e9eef2; }
+.estado-excede { color: #842940; background: #f8e1e8; }
+.dialogo-compra { background: #fffdfa; color: #22372c; width: min(34rem, calc(100% - 2rem)); padding: 1.5rem; max-height: 85vh; }
+.dialogo-compra::backdrop { background: rgb(22 38 30 / .58); }
+.dialogo-compra ul { max-height: 18rem; overflow: auto; padding-left: 1.3rem; }
+.dialogo-compra li + li { margin-top: .4rem; }
+.tabla-contenedor button:disabled { opacity: .48; cursor: default; }

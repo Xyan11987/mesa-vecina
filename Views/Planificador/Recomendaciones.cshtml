@@ -1,0 +1,43 @@
+@model ResultadoRecomendacion
+@{
+    ViewData["Title"] = "Recomendaciones";
+}
+<header class="encabezado-pagina">
+    <h1>Recomendaciones de locales</h1>
+    <p>@(Model.Personalizado ? "Clasificación basada en tus pedidos entregados y en el catálogo actual."
+        : "Recomendaciones generales según reputación, disponibilidad y precio. La personalización empieza con dos pedidos entregados.")</p>
+</header>
+<form class="panel controles-plan acciones-formulario" method="get">
+    <div asp-validation-summary="All"></div>
+    <div class="campo"><label for="presupuesto">Presupuesto por lote (USD)</label>
+        <input name="presupuesto" id="presupuesto" type="number" min="0.01" max="99999.99" step="0.01" value="@ViewData["Presupuesto"]"></div>
+    <button class="boton" type="submit">Filtrar</button>
+</form>
+@if (Model.Locales.Count == 0)
+{
+    <p class="panel vacio">No hay locales con lotes disponibles para este filtro.</p>
+}
+else
+{
+    <div class="panel tabla-contenedor bloque-plan" tabindex="0" role="region" aria-label="Locales recomendados">
+        <table>
+            <thead><tr><th>Local</th><th>Mis pedidos</th><th>Valoraciones</th><th>Precio medio por lote</th>
+                <th>Puntuación</th><th>Motivos</th><th>Lotes disponibles</th></tr></thead>
+            <tbody>
+            @foreach (var local in Model.Locales)
+            {
+                <tr>
+                    <th scope="row">@local.Nombre</th>
+                    <td>@local.PedidosAnteriores</td>
+                    <td>@(local.Reputacion.Cantidad > 0 ? $"{RecomendadorCompra.Nivel(local.Reputacion):0.0}/5 ({local.Reputacion.Cantidad})" : "Sin valoraciones")</td>
+                    <td>@($"${local.PrecioPromedio:0.00}")</td>
+                    <td>@local.Puntuacion.ToString("0.0")/100</td>
+                    <td>@string.Join(" · ", local.Motivos)</td>
+                    <td>@local.LotesDisponibles.Length (@local.LotesCompatibles compatibles)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<div class="acciones-formulario bloque-plan"><a class="boton" asp-action="Index">Abrir planificador</a></div>

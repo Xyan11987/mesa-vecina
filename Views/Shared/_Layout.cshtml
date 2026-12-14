@@ -1,7 +1,8 @@
 @{
     var perfil = SesionDemo.Actual(Context);
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
-    var volver = controlador == "Pedidos" ? Url.Action("Index", "Pedidos") : Url.Action("Index", "Catalogo");
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var volver = controlador is "Pedidos" or "Planificador" ? Url.Action("Index", controlador) : Url.Action("Index", "Catalogo");
     string Rol(PerfilDemo persona) => persona.Rol switch
     {
         RolDemo.Comprador => "Comprador",
@@ -17,6 +18,7 @@
     <meta name="theme-color" content="#204333">
     <title>@(ViewData["Title"] is string titulo ? $"{titulo} · Mesa Vecina" : "Mesa Vecina")</title>
     <link rel="stylesheet" href="~/css/estilos.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/compras.css" asp-append-version="true">
 </head>
 <body>
     <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -29,6 +31,13 @@
             <nav class="navegacion" aria-label="Navegación principal">
                 <a asp-controller="Catalogo" asp-action="Index"
                    aria-current="@(controlador == "Catalogo" ? "page" : null)">Catálogo</a>
+                @if (perfil.Rol == RolDemo.Comprador)
+                {
+                    <a asp-controller="Planificador" asp-action="Recomendaciones"
+                       aria-current="@(controlador == "Planificador" && accion == "Recomendaciones" ? "page" : null)">Recomendaciones</a>
+                    <a asp-controller="Planificador" asp-action="Index"
+                       aria-current="@(controlador == "Planificador" && accion == "Index" ? "page" : null)">Planificador</a>
+                }
                 @if (perfil.Rol == RolDemo.Administracion)
                 {
                     <a asp-controller="Administracion" asp-action="Index"

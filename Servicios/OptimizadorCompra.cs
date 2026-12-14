@@ -93,7 +93,15 @@ public class OptimizadorCompra
         var ofertas = lotes.ToDictionary(lote => lote.Id);
         EscenarioCompra Convertir(string nombre, Seleccion seleccion) =>
             Resumir(nombre, seleccion.Identificadores().Select(id => ofertas[id]), objetivo, presupuesto);
-        return new(individuales, criterios.OrderByDescending(item => item.Prioridad == prioridad)
+        var multiples = soluciones.Where(item => item.Anterior?.Lote is not null).ToArray();
+        var combinaciones = new[]
+        {
+            ("Combinación económica", multiples.MinBy(item => (item.Centavos, item.Cantidad, -item.Reputacion))),
+            ("Combinación con mejor reputación", multiples.MinBy(item => (-item.Reputacion, item.Centavos, item.Cantidad))),
+            ("Combinación con menor excedente", multiples.MinBy(item => (item.Cantidad, item.Centavos, -item.Reputacion)))
+        }.Where(item => item.Item2 is not null).Select(item => Convertir(item.Item1, item.Item2!))
+            .DistinctBy(item => string.Join(",", item.Lotes)).ToArray();
+        return new(individuales, combinaciones, criterios.OrderByDescending(item => item.Prioridad == prioridad)
             .Where(item => item.Seleccion is not null)
             .Select(item => Convertir(item.Nombre, item.Seleccion!)).ToArray(),
             parcial is { Cantidad: > 0 } ? Convertir("Mayor cobertura dentro del presupuesto", parcial) : null,
@@ -117,7 +125,7 @@ public class OptimizadorCompra
     private static (IEnumerable<Estado> Estados, bool Completa) BuscarPorCantidadYCoste(
         LoteCompra[] lotes, long presupuesto, CancellationToken cancelacion)
     {
-        var estados = new Dictionary<(int Cantidad, long Centavos), Estado> { [(0, 0)] = new(Vacia, Vacia) };
+        var estados = new Dictionary<(int Cantidad, long Centavos, bool Multiple), Estado> { [(0, 0, false)] = new(Vacia, Vacia) };
         var transiciones = 0;
         foreach (var lote in lotes)
         {
@@ -127,7 +135,7 @@ public class OptimizadorCompra
             {
                 continue;
             }
-            var siguientes = new Dictionary<(int, long), Estado>(estados);
+            var siguientes = new Dictionary<(int, long, bool), Estado>(estados);
             foreach (var (clave, estado) in estados)
             {
                 if (++transiciones > LimiteTransiciones || siguientes.Count > LimiteEstados)
@@ -139,7 +147,7 @@ public class OptimizadorCompra
                 {
                     continue;
                 }
-                var nuevaClave = (clave.Cantidad + lote.Cantidad, coste);
+                var nuevaClave = (clave.Cantidad + lote.Cantidad, coste, clave.Cantidad > 0);
                 var reputacion = estado.PorReputacion.Agregar(lote, precio);
                 var puntuacion = ReferenceEquals(estado.PorReputacion, estado.PorPuntuacion)
                     ? reputacion : estado.PorPuntuacion.Agregar(lote, precio);

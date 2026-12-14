@@ -23,6 +23,7 @@ public class PublicacionFormulario
     public string Direccion { get; set; } = "";
 
     [Required]
+    [Range(typeof(DateOnly), "2000-01-01", "2100-12-31")]
     public DateOnly? Dia { get; set; }
 
     [Required]

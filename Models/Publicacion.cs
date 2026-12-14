@@ -29,6 +29,7 @@ public record Publicacion(
     bool Visible)
 {
     public int? LocalId { get; init; }
+    public long Revision { get; init; }
     public int? Cantidad { get; init; }
     public UnidadAlimento? Unidad { get; init; }
     public int? Raciones { get; init; }
