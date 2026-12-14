@@ -92,7 +92,7 @@ public record VistaSimulacion(int CompradorId, ResultadoOptimizacion Resultado, 
 
 public record LoteConfirmado(int Id, decimal Precio, long Revision);
 
-public record ConfirmacionCompra([property: Required] ConsultaCompra? Consulta,
-    [property: Required, MinLength(1)] LoteConfirmado[]? Lotes, int CompradorId);
+public record ConfirmacionCompra([Required] ConsultaCompra? Consulta,
+    [Required, MinLength(1)] LoteConfirmado[]? Lotes, int CompradorId);
 
 public record ResultadoConfirmacion(IReadOnlyList<int> Pedidos, string? Error);

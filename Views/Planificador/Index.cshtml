@@ -5,7 +5,7 @@
     var prioridad = Model?.Prioridad ?? PrioridadCompra.Equilibrio;
 }
 <div id="planificador" data-simular="@Url.Action("Simular")" data-confirmar="@Url.Action("Confirmar")"
-     data-preferencias="@Url.Action("Preferencias")">
+     data-preferencias="@Url.Action("Preferencias")" data-detalle="@Url.Action("Detalle", "Catalogo")">
     <header class="encabezado-pagina">
         <h1>Planificador de compras</h1>
         <p>Combina lotes completos según tu presupuesto, cantidad y horario de retiro.</p>

@@ -122,7 +122,10 @@ public class RecomendadorCompra(IOptions<PesosRecomendacion> configuracion)
             var mejor = resultados.MaxBy(item => item.Puntuacion);
             ranking.Add(new(local.Id, local.Nombre, anteriores.Length, reputacion,
                 grupo.Average(oferta => oferta.Publicacion.Precio), mejor.Puntuacion, mejor.Motivos,
-                disponibilidad[local.Id].Select(oferta => oferta.Publicacion.Id).Order().ToArray(), grupo.Count()));
+                disponibilidad[local.Id].Select(oferta => new LoteRecomendado(oferta.Publicacion.Id,
+                    oferta.Publicacion.Titulo, presupuesto is null || oferta.Publicacion.Precio <= presupuesto))
+                    .OrderByDescending(lote => lote.Compatible).ThenBy(lote => lote.Nombre).ThenBy(lote => lote.Id).ToArray(),
+                grupo.Count()));
         }
         return new(personales, ranking.OrderByDescending(local => local.Puntuacion)
             .ThenByDescending(local => Nivel(local.Reputacion)).ThenBy(local => local.Nombre, StringComparer.Ordinal)

@@ -33,7 +33,19 @@ else
                     <td>@($"${local.PrecioPromedio:0.00}")</td>
                     <td>@local.Puntuacion.ToString("0.0")/100</td>
                     <td>@string.Join(" · ", local.Motivos)</td>
-                    <td>@local.LotesDisponibles.Length (@local.LotesCompatibles compatibles)</td>
+                    <td>
+                        <details>
+                            <summary>@local.LotesDisponibles.Count disponibles (@local.LotesCompatibles compatibles)</summary>
+                            <ul>
+                                @foreach (var lote in local.LotesDisponibles)
+                                {
+                                    <li><a asp-controller="Catalogo" asp-action="Detalle" asp-route-id="@lote.Id" class="enlace">@lote.Nombre</a>
+                                        @if (!lote.Compatible) { <span class="estado estado-excede">Supera el presupuesto</span> }
+                                    </li>
+                                }
+                            </ul>
+                        </details>
+                    </td>
                 </tr>
             }
             </tbody>

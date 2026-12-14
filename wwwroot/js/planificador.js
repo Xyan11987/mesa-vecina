@@ -21,6 +21,10 @@ let escenarioConfirmado;
 let actualizado = false;
 
 function consultar() {
+    const hora = id => {
+        const valor = obtener(id).value;
+        return valor.length === 5 ? valor + ":00" : valor || null;
+    };
     return {
         cantidad: obtener("cantidad").valueAsNumber,
         unidad: Number(obtener("unidad").value),
@@ -28,8 +32,8 @@ function consultar() {
         prioridad: Number(obtener("prioridad").value),
         categorias: Array.from(criterios.querySelectorAll("[name=categoria]:checked"), campo => Number(campo.value)),
         dia: obtener("dia").value || null,
-        desde: obtener("desde").value || null,
-        hasta: obtener("hasta").value || null
+        desde: hora("desde"),
+        hasta: hora("hasta")
     };
 }
 
@@ -222,9 +226,23 @@ function mostrarRanking() {
         const notas = local.reputacion;
         const media = notas.cantidad ? reputacion(((notas.sabor ?? notas.fiabilidad) + notas.fiabilidad) / 2) +
             " (" + notas.cantidad + ")" : "Sin valoraciones";
+        const detalle = document.createElement("details");
+        const resumen = document.createElement("summary");
+        resumen.textContent = local.lotesDisponibles.length + " disponibles (" + local.lotesCompatibles + " compatibles)";
+        const lista = document.createElement("ul");
+        for (const lote of local.lotesDisponibles) {
+            const elemento = document.createElement("li");
+            const enlace = document.createElement("a");
+            enlace.className = "enlace";
+            enlace.href = planificador.dataset.detalle + "/" + lote.id;
+            enlace.textContent = lote.nombre;
+            elemento.append(enlace);
+            if (!lote.compatible) elemento.append(" ", distintivo("Supera el presupuesto", "estado-excede"));
+            lista.append(elemento);
+        }
+        detalle.append(resumen, lista);
         fila(tabla, [local.nombre, local.pedidosAnteriores, media, dinero(local.precioPromedio),
-            numeros.format(local.puntuacion) + "/100", local.motivos.join(" · "),
-            local.lotesDisponibles.length + " (" + local.lotesCompatibles + " compatibles)"]);
+            numeros.format(local.puntuacion) + "/100", local.motivos.join(" · "), detalle]);
     }
 }
 

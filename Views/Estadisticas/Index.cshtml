@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Estadísticas";
     var maximoMensual = Model.Meses.Count == 0 ? 1 : Math.Max(1, Model.Meses.Max(mes => mes.Gasto));
+    var baseDistribucion = Model.Presupuesto ?? Model.Gasto;
 }
 <header class="encabezado-pagina">
     <h1>Mis estadísticas</h1>
@@ -54,12 +55,18 @@ else
             }
         </section>
         <section class="panel grafico">
-            <h2>Distribución del gasto</h2>
+            <h2>@(Model.Presupuesto is null ? "Distribución del gasto" : "Distribución del presupuesto")</h2>
             @foreach (var grupo in Model.Categorias.OrderByDescending(grupo => grupo.Gasto))
             {
                 <div class="barra-dato"><span>@grupo.Nombre</span>
-                    <meter min="0" max="@Math.Max(1, Model.Gasto)" value="@grupo.Gasto" aria-label="Gasto de @grupo.Nombre"></meter>
-                    <strong>@((Model.Gasto == 0 ? 0 : 100 * grupo.Gasto / Model.Gasto).ToString("0.0")) %</strong></div>
+                    <meter min="0" max="@Math.Max(0.01m, baseDistribucion)" value="@grupo.Gasto" aria-label="Gasto de @grupo.Nombre"></meter>
+                    <strong>@((baseDistribucion == 0 ? 0 : 100 * grupo.Gasto / baseDistribucion).ToString("0.0")) %</strong></div>
+            }
+            @if (Model.Presupuesto is { } limite && limite > Model.Gasto)
+            {
+                <div class="barra-dato"><span>Sin utilizar</span>
+                    <meter min="0" max="@limite" value="@(limite - Model.Gasto)" aria-label="Presupuesto sin utilizar"></meter>
+                    <strong>@((100 * (limite - Model.Gasto) / limite).ToString("0.0")) %</strong></div>
             }
         </section>
     </div>
