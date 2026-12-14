@@ -27,3 +27,25 @@
 .barra-dato meter { width: 100%; accent-color: var(--verde); }
 [data-ordenable] [aria-sort="ascending"] button::after { content: " ↑"; }
 [data-ordenable] [aria-sort="descending"] button::after { content: " ↓"; }
+.cabecera-contenido { grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem; }
+.navegacion { justify-content: center; gap: .25rem 1.1rem; white-space: normal; flex-wrap: wrap; }
+.navegacion a { padding-block: .5rem; }
+.perfiles-menu { max-height: min(70vh, 32rem); overflow: auto; }
+.aviso-demo { margin-bottom: 1rem; font-size: .87rem; color: #62451f; }
+.directorio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1rem; }
+.ficha-local { padding: 1.1rem; }
+.ficha-local h2 { font-size: 1.55rem; }
+.ficha-local .muted { color: var(--muted); margin-bottom: .6rem; }
+.ficha-local ul { padding-left: 1.15rem; margin-block: .5rem; }
+.boton-contorno { background: transparent; border-color: #d8e6d8; color: #f8f6ec; }
+.filtros-catalogo { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(130px, 1fr)) auto auto; align-items: end; gap: .8rem; margin-bottom: 1rem; }
+.filtros-catalogo .campo { margin: 0; }
+.filtro-disponibilidad { white-space: nowrap; padding-block: .6rem; }
+.acciones-formulario { flex-wrap: wrap; }
+@media (max-width: 920px) {
+    .cabecera-contenido { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+    .navegacion { grid-column: 1 / -1; grid-row: 2; justify-content: start; }
+    .perfiles { grid-column: 2; grid-row: 1; }
+    .marca { margin-block: .55rem; }
+    .filtros-catalogo { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+}

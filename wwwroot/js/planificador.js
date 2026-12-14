@@ -265,6 +265,7 @@ async function actualizar() {
     try {
         const datos = await enviar(planificador.dataset.simular, consulta, actual.signal);
         if (actual.signal.aborted) return;
+        const primeraSimulacion = !simulacion;
         simulacion = datos;
         consultaActual = consulta;
         ofertasPorId = new Map(datos.ofertas.map(oferta => [oferta.id, oferta]));
@@ -282,6 +283,7 @@ async function actualizar() {
         mostrarOfertas();
         mostrarRanking();
         obtener("resultados-plan").hidden = false;
+        if (primeraSimulacion && window.location.hash === "#comparador") obtener("comparador").scrollIntoView();
         mensaje.textContent = descartados
             ? "Resultados actualizados. Se quitaron " + descartados + " lotes que ya no son compatibles."
             : "Resultados actualizados.";

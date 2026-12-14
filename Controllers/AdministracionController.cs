@@ -12,6 +12,30 @@ public class AdministracionController(Mercado mercado) : Controller
     public IActionResult Index() => EsAdministracion ? View(mercado.Administracion()) : StatusCode(403);
 
     [HttpGet]
+    public IActionResult Locales() => EsAdministracion ? FormularioLocal(new LocalFormulario()) : StatusCode(403);
+
+    [HttpPost]
+    public IActionResult Locales(LocalFormulario formulario)
+    {
+        if (!EsAdministracion)
+        {
+            return StatusCode(403);
+        }
+        if (!ModelState.IsValid)
+        {
+            return FormularioLocal(formulario);
+        }
+        var error = mercado.CrearLocal(formulario);
+        if (error is not null)
+        {
+            ModelState.AddModelError("", error);
+            return FormularioLocal(formulario);
+        }
+        TempData["Mensaje"] = "Establecimiento registrado.";
+        return RedirectToAction(nameof(Locales));
+    }
+
+    [HttpGet]
     public IActionResult Crear() => EsAdministracion ? Formulario(new PublicacionFormulario()) : StatusCode(403);
 
     [HttpPost]
@@ -108,6 +132,12 @@ public class AdministracionController(Mercado mercado) : Controller
     }
 
     private ViewResult Formulario(PublicacionFormulario formulario)
+    {
+        ViewData["Locales"] = mercado.Locales();
+        return View(formulario);
+    }
+
+    private ViewResult FormularioLocal(LocalFormulario formulario)
     {
         ViewData["Locales"] = mercado.Locales();
         return View(formulario);

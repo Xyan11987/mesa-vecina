@@ -16,6 +16,10 @@
             <div><dt>Vendedor</dt><dd>@Model.Vendedor.Nombre</dd></div>
             <div><dt>Local</dt><dd>@(Model.Local?.Nombre ?? "Sin local registrado")</dd></div>
             <div><dt>Cantidad</dt><dd>@(publicacion.Cantidad is int cantidad ? $"{cantidad} {publicacion.Unidad}" : "Sin cantidad registrada")</dd></div>
+            @if (publicacion.PublicadaEn is { } publicada)
+            {
+                <div><dt>Fecha de publicación</dt><dd>@publicada.ToOffset(VentanaRetiro.HoraEcuador).ToString("dd/MM/yyyy HH:mm")</dd></div>
+            }
             @if (publicacion.PrecioUnitario is decimal unitario)
             {
                 <div><dt>Precio por unidad de medida</dt><dd>@($"${unitario:0.00##}")</dd></div>

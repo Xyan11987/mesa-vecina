@@ -8,7 +8,13 @@
         <p class="ubicacion">Guayaquil, Ecuador</p>
         <h1 id="titulo-portada">Comida casera,<br>cerca de ti.</h1>
         <p>Descubre lotes preparados por tus vecinos, reserva el tuyo y recógelo en el punto acordado.</p>
-        <a class="boton boton-claro" href="#ofertas">Explorar ofertas</a>
+        <div class="acciones-formulario">
+            <a class="boton boton-claro" href="#ofertas">Explorar ofertas</a>
+            @if (SesionDemo.Actual(Context).Rol == RolDemo.Comprador)
+            {
+                <a class="boton boton-contorno" asp-controller="Planificador" asp-action="Index">Planificar una compra</a>
+            }
+        </div>
     </div>
     <div class="foto foto-portada" role="img" aria-label="Empanadas doradas en un plato verde con aguacate"></div>
 </section>
@@ -19,15 +25,26 @@
             <h2 id="titulo-ofertas">Ofertas del barrio</h2>
             <p>Cada publicación corresponde a un lote.</p>
         </div>
-        <nav class="filtros" aria-label="Categoría de comida">
-            <a asp-action="Index" asp-fragment="ofertas" aria-current="@(Model.Categoria is null ? "page" : null)">Todas</a>
+    </div>
+    <form method="get" action="@Url.Action("Index")#ofertas" class="panel controles-plan filtros-catalogo">
+        <div class="campo"><label for="buscar">Alimento o local</label>
+            <input id="buscar" name="buscar" type="search" maxlength="80" value="@Model.Buscar" placeholder="Ej. empanadas"></div>
+        <div class="campo"><label for="categoria">Categoría</label><select id="categoria" name="categoria">
+            <option value="">Todas</option>
             @foreach (var categoria in Enum.GetValues<CategoriaComida>())
             {
-                <a asp-action="Index" asp-route-categoria="@categoria" asp-fragment="ofertas"
-                   aria-current="@(Model.Categoria == categoria ? "page" : null)">@categoria</a>
+                <option value="@categoria" selected="@(categoria == Model.Categoria)">@categoria</option>
             }
-        </nav>
-    </div>
+        </select></div>
+        <div class="campo"><label for="orden">Orden</label><select id="orden" name="orden">
+            <option value="">Más recientes</option>
+            <option value="precio" selected="@(Model.Orden == "precio")">Menor precio</option>
+            <option value="reputacion" selected="@(Model.Orden == "reputacion")">Mayor reputación</option>
+            <option value="disponibilidad" selected="@(Model.Orden == "disponibilidad")">Disponibles primero</option>
+        </select></div>
+        <label class="filtro-disponibilidad"><input type="checkbox" name="soloDisponibles" value="true" checked="@Model.SoloDisponibles"> Solo disponibles</label>
+        <button class="boton" type="submit">Filtrar</button>
+    </form>
     @if (Model.Ofertas.Count == 0)
     {
         <div class="panel vacio">
@@ -45,7 +62,7 @@
                 <article class="tarjeta-oferta">
                     <a class="tarjeta-enlace" asp-action="Detalle" asp-route-id="@publicacion.Id">
                         <div class="foto foto-@publicacion.Foto">
-                            <span class="estado @(oferta.Disponible ? "estado-disponible" : "estado-reservado")">@oferta.EstadoTexto</span>
+                            <span class="estado @(oferta.Disponible ? "estado-disponible" : oferta.Estado == EstadoPedido.Reservado ? "estado-reservado" : "estado-agotado")">@oferta.EstadoTexto</span>
                         </div>
                         <div class="tarjeta-contenido">
                             <div class="tarjeta-categoria">@publicacion.Categoria</div>
@@ -54,6 +71,10 @@
                                 <strong>@($"${publicacion.Precio:0.00}")</strong>
                             </div>
                             <p>@(oferta.Local?.Nombre ?? oferta.Vendedor.Nombre) · @publicacion.Retiro</p>
+                            @if (publicacion.Cantidad is int cantidad)
+                            {
+                                <p>@cantidad @publicacion.Unidad · @($"${publicacion.PrecioUnitario:0.00##}") por unidad de medida</p>
+                            }
                             @if (oferta.Reputacion.Fiabilidad is double fiabilidad)
                             {
                                 <p class="puntuacion">★ @fiabilidad.ToString("0.0") de fiabilidad</p>

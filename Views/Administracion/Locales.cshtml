@@ -1,0 +1,34 @@
+@model LocalFormulario
+@{
+    ViewData["Title"] = "Administrar locales";
+}
+<a class="enlace volver" asp-action="Index">Volver a publicaciones</a>
+<header class="encabezado-pagina"><h1>Administrar locales</h1></header>
+<form class="panel formulario" asp-action="Locales" method="post">
+    <div asp-validation-summary="All"></div>
+    <div class="campo">
+        <label asp-for="Nombre">Nombre del establecimiento</label><input asp-for="Nombre" maxlength="70" required>
+    </div>
+    <div class="campo">
+        <label asp-for="VendedorId">Vendedor</label>
+        <select asp-for="VendedorId" required>
+            <option value="">Selecciona un vendedor</option>
+            @foreach (var perfil in PerfilDemo.Todos.Where(persona => persona.Rol == RolDemo.Vendedor))
+            {
+                <option value="@perfil.Id">@perfil.Nombre</option>
+            }
+        </select>
+    </div>
+    <button class="boton" type="submit">Registrar local</button>
+</form>
+<div class="panel tabla-contenedor bloque-plan" tabindex="0" role="region" aria-label="Locales registrados">
+    <table>
+        <thead><tr><th>Identificador</th><th>Nombre</th><th>Vendedor</th></tr></thead>
+        <tbody>
+        @foreach (var local in (IReadOnlyList<Establecimiento>)ViewData["Locales"]!)
+        {
+            <tr><td>@local.Id</td><th scope="row">@local.Nombre</th><td>@PerfilDemo.Buscar(local.VendedorId)?.Nombre</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,3 +1,4 @@
+@inject Mercado Mercado
 @{
     var perfil = SesionDemo.Actual(Context);
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -29,14 +30,16 @@
                 <span>Mesa Vecina</span>
             </a>
             <nav class="navegacion" aria-label="Navegación principal">
-                <a asp-controller="Catalogo" asp-action="Index"
-                   aria-current="@(controlador == "Catalogo" ? "page" : null)">Catálogo</a>
+                <a asp-controller="Catalogo" asp-action="Index" asp-fragment="ofertas">Catálogo</a>
+                <a asp-controller="Catalogo" asp-action="Locales"
+                   aria-current="@(controlador == "Catalogo" && accion == "Locales" ? "page" : null)">Locales</a>
                 @if (perfil.Rol == RolDemo.Comprador)
                 {
                     <a asp-controller="Planificador" asp-action="Recomendaciones"
                        aria-current="@(controlador == "Planificador" && accion == "Recomendaciones" ? "page" : null)">Recomendaciones</a>
                     <a asp-controller="Planificador" asp-action="Index"
                        aria-current="@(controlador == "Planificador" && accion == "Index" ? "page" : null)">Planificador</a>
+                    <a asp-controller="Planificador" asp-action="Index" asp-fragment="comparador">Comparador</a>
                     <a asp-controller="Estadisticas" asp-action="Index"
                        aria-current="@(controlador == "Estadisticas" ? "page" : null)">Estadísticas</a>
                 }
@@ -70,6 +73,10 @@
         </div>
     </header>
     <main class="ancho contenido" id="contenido">
+        @if (Mercado.EsDemostracion())
+        {
+            <p class="aviso-demo">Datos de demostración · Este catálogo y su historial incluyen compras simuladas.</p>
+        }
         @if (TempData["Mensaje"] is string mensaje)
         {
             <p class="aviso" role="status">@mensaje</p>

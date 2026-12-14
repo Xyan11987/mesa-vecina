@@ -2,6 +2,15 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MesaVecina.Models;
 
+public class LocalFormulario
+{
+    [Required(ErrorMessage = "Escribe el nombre del local."), StringLength(70)]
+    public string Nombre { get; set; } = "";
+
+    [Range(1, int.MaxValue, ErrorMessage = "Elige un vendedor.")]
+    public int VendedorId { get; set; }
+}
+
 public class PublicacionFormulario
 {
     [Required(ErrorMessage = "Escribe el nombre de la oferta.")]

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace MesaVecina.Servicios;
 
-public class ArchivoMercado(IWebHostEnvironment entorno, IConfiguration configuracion)
+public class ArchivoMercado(IWebHostEnvironment entorno, IConfiguration configuracion, TimeProvider reloj)
 {
     private readonly object bloqueo = new();
     private readonly string ruta = configuracion["Mercado:RutaDatos"]
@@ -48,7 +48,7 @@ public class ArchivoMercado(IWebHostEnvironment entorno, IConfiguration configur
         var datos = existe
             ? JsonSerializer.Deserialize<DatosMercado>(File.ReadAllText(ruta), Opciones)
                 ?? throw new InvalidDataException("El archivo de Mesa Vecina no contiene datos.")
-            : configuracion.GetValue("Mercado:DatosDemo", true) ? DatosMercado.CrearEjemplos() : new DatosMercado();
+            : configuracion.GetValue("Mercado:DatosDemo", true) ? DemostracionMercado.Crear(reloj.GetUtcNow()) : new DatosMercado();
         if (datos.Version > DatosMercado.VersionActual)
         {
             throw new InvalidDataException("El archivo requiere una versión más reciente de Mesa Vecina.");

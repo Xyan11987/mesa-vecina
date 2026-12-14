@@ -7,6 +7,33 @@ public class Mercado(ArchivoMercado archivo, TimeProvider reloj)
     public IReadOnlyList<Establecimiento> Locales() => archivo.Leer(datos => datos.Locales
         .OrderBy(local => local.Nombre).ThenBy(local => local.Id).ToList());
 
+    public bool EsDemostracion() => archivo.Leer(datos => datos.EsDemostracion);
+
+    public IReadOnlyList<LocalVista> Directorio() => archivo.Leer(datos =>
+    {
+        var ofertas = CargarOfertas(datos, reloj.GetUtcNow()).Where(oferta => oferta.Disponible)
+            .ToLookup(oferta => oferta.Local?.Id);
+        return datos.Locales.OrderBy(local => local.Nombre).Select(local => new LocalVista(local,
+            PerfilDemo.Buscar(local.VendedorId)!, ofertas[local.Id].ToArray())).ToArray();
+    });
+
+    public string? CrearLocal(LocalFormulario formulario) => archivo.Modificar(datos =>
+    {
+        var nombre = formulario.Nombre.Trim();
+        if (PerfilDemo.Buscar(formulario.VendedorId)?.Rol != RolDemo.Vendedor || nombre.Length == 0)
+        {
+            return "Indica un nombre y un perfil vendedor.";
+        }
+        if (datos.Locales.Any(local => local.VendedorId == formulario.VendedorId &&
+            string.Equals(local.Nombre, nombre, StringComparison.OrdinalIgnoreCase)))
+        {
+            return "Ese vendedor ya tiene un establecimiento con el mismo nombre.";
+        }
+        var siguiente = datos.Locales.Select(local => local.Id).DefaultIfEmpty().Max() + 1;
+        datos.Locales.Add(new(siguiente, nombre, formulario.VendedorId));
+        return null;
+    });
+
     public IReadOnlyList<OfertaVista> Catalogo(CategoriaComida? categoria) => archivo.Leer(datos =>
         CargarOfertas(datos, reloj.GetUtcNow())
             .Where(oferta => oferta.Publicacion.Visible && oferta.Estado != EstadoPedido.Entregado)

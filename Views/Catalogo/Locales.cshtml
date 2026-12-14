@@ -1,0 +1,36 @@
+@model IReadOnlyList<LocalVista>
+@{
+    ViewData["Title"] = "Locales";
+}
+<header class="encabezado-pagina"><h1>Locales</h1>
+    <p>Consulta quién prepara cada lote y qué puedes reservar hoy.</p></header>
+@if (Model.Count == 0)
+{
+    <p class="panel vacio">Todavía no hay locales registrados.</p>
+}
+else
+{
+    <div class="directorio">
+        @foreach (var item in Model)
+        {
+            <article class="panel ficha-local">
+                <h2>@item.Local.Nombre</h2>
+                <p class="muted">Vendedor · @item.Vendedor.Nombre</p>
+                @if (item.Ofertas.Count == 0)
+                {
+                    <p>Sin lotes disponibles.</p>
+                }
+                else
+                {
+                    <ul>@foreach (var oferta in item.Ofertas.Take(3))
+                        {
+                            <li><a class="enlace" asp-action="Detalle" asp-route-id="@oferta.Publicacion.Id">@oferta.Publicacion.Titulo</a></li>
+                        }</ul>
+                    <a asp-action="Index" asp-route-buscar="@item.Local.Nombre" asp-route-soloDisponibles="true" asp-fragment="ofertas" class="enlace">
+                        Ver lotes disponibles (@item.Ofertas.Count)
+                    </a>
+                }
+            </article>
+        }
+    </div>
+}

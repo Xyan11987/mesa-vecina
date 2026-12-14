@@ -9,7 +9,10 @@
         <h1>Publicaciones</h1>
         <p>Gestiona las ofertas que ven los compradores en el catálogo.</p>
     </div>
-    <a class="boton" asp-action="Crear">Nueva publicación</a>
+    <div class="acciones-formulario">
+        <a class="enlace" asp-action="Locales">Administrar locales</a>
+        <a class="boton" asp-action="Crear">Nueva publicación</a>
+    </div>
 </div>
 <div class="panel tabla-contenedor">
     <table>
@@ -22,10 +25,10 @@
                 var publicacion = oferta.Publicacion;
                 <tr>
                     <th scope="row">@publicacion.Titulo</th>
-                    <td>@oferta.Vendedor.Nombre</td>
+                    <td>@(oferta.Local?.Nombre ?? oferta.Vendedor.Nombre)</td>
                     <td>@($"${publicacion.Precio:0.00}")</td>
                     <td>
-                        <span class="estado @(publicacion.Visible && oferta.Estado is null ? "estado-disponible" : "estado-neutro")">@(publicacion.Visible ? oferta.EstadoTexto : "Oculta")</span>
+                        <span class="estado @(oferta.Disponible ? "estado-disponible" : oferta.Estado == EstadoPedido.Reservado ? "estado-reservado" : "estado-neutro")">@(publicacion.Visible ? oferta.EstadoTexto : "Oculta")</span>
                     </td>
                     <td>
                         <div class="acciones-tabla">

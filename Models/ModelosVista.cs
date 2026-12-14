@@ -17,7 +17,10 @@ public record OfertaVista(
     };
 }
 
-public record CatalogoVista(IReadOnlyList<OfertaVista> Ofertas, CategoriaComida? Categoria);
+public record CatalogoVista(IReadOnlyList<OfertaVista> Ofertas, CategoriaComida? Categoria,
+    string? Buscar = null, string? Orden = null, bool SoloDisponibles = false);
+
+public record LocalVista(Establecimiento Local, PerfilDemo Vendedor, IReadOnlyList<OfertaVista> Ofertas);
 
 public record PedidoVista(
     Pedido Pedido,
