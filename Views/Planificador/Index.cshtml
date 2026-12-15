@@ -38,8 +38,10 @@
             <legend>Categorías</legend>
             @foreach (var categoria in Enum.GetValues<CategoriaComida>())
             {
+                var saludable = categoria == CategoriaComida.Saludable;
                 <label><input type="checkbox" name="categoria" value="@((int)categoria)"
-                    checked="@(Model?.Categorias.Contains(categoria) == true)"> @categoria</label>
+                    id="@(saludable ? "solo-saludables" : null)" checked="@(Model?.Categorias.Contains(categoria) == true)">
+                    @(saludable ? "Solo saludables" : categoria.ToString())</label>
             }
         </fieldset>
         <div class="rejilla-controles">

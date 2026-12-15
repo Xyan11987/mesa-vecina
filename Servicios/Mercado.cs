@@ -208,8 +208,8 @@ public class Mercado(ArchivoMercado archivo, TimeProvider reloj)
     public string? GuardarPreferencias(int compradorId, ConsultaCompra consulta) => archivo.Modificar(datos =>
     {
         datos.Preferencias.RemoveAll(item => item.CompradorId == compradorId);
-        datos.Preferencias.Add(new(compradorId, consulta.Unidad!.Value, consulta.Categorias?.Distinct().ToArray() ?? [],
-            consulta.Prioridad));
+        var categorias = consulta.Categorias?.Where(consulta.AdmiteCategoria).Distinct().ToArray() ?? [];
+        datos.Preferencias.Add(new(compradorId, consulta.Unidad!.Value, categorias, consulta.Prioridad));
         return null;
     });
 

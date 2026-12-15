@@ -9,3 +9,5 @@ services:
     envVars:
       - key: Mercado__DatosDemo
         value: "true"
+      - key: Mercado__RutaDatos
+        value: /tmp/mesa-vecina/mercado.json

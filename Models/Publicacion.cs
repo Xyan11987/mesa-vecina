@@ -6,7 +6,8 @@ public enum CategoriaComida
     Dulce = 2,
     Bebida = 3,
     Panaderia = 4,
-    Vegetariano = 5
+    Vegetariano = 5,
+    Saludable = 6
 }
 
 public enum FotoComida

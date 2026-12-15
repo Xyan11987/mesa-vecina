@@ -25,12 +25,23 @@ async function probar() {
         await pagina.getByRole("link", { name: "Planificador", exact: true }).click();
         await pagina.getByText("Resultados actualizados.", { exact: true }).waitFor();
         await pagina.evaluate(() => { window.mesaPruebaCarga = true; });
+        const ofertas = pagina.getByRole("region", { name: "Ofertas del catálogo" });
+        const vegetariano = pagina.getByRole("checkbox", { name: "Vegetariano", exact: true });
+        const saludables = pagina.getByRole("checkbox", { name: "Solo saludables", exact: true });
+        await vegetariano.check();
+        await saludables.check();
+        await pagina.getByText("Resultados actualizados.", { exact: true }).waitFor();
+        assert.equal(await vegetariano.isChecked(), false);
+        assert.equal(await ofertas.getByRole("cell", { name: "Saludable", exact: true }).count(), 3);
+        assert.equal(await ofertas.locator("tbody tr").count(), 3);
+
         const presupuesto = pagina.getByLabel("Presupuesto máximo (USD)");
         await presupuesto.fill("");
         await pagina.getByText("Completa la cantidad y el presupuesto con valores válidos.").waitFor();
         await presupuesto.fill("84");
-        await pagina.getByRole("checkbox", { name: "Vegetariano", exact: true }).check();
+        await vegetariano.check();
         await pagina.getByText("Resultados actualizados.", { exact: true }).waitFor();
+        assert.equal(await saludables.isChecked(), false);
         assert.equal(await pagina.evaluate(() => window.mesaPruebaCarga), true);
 
         const ranking = pagina.getByRole("region", { name: "Recomendaciones de locales" });
@@ -38,7 +49,6 @@ async function probar() {
         await primerLocal.locator("summary").click();
         assert.match(await primerLocal.getByRole("link").first().getAttribute("href"), /Catalogo\/Detalle\/\d+$/);
 
-        const ofertas = pagina.getByRole("region", { name: "Ofertas del catálogo" });
         for (const local of ["Cocina de Ana", "Verde Mangle"]) {
             const fila = ofertas.getByRole("row").filter({ hasText: local }).filter({ hasText: "Menú de verduras para grupos" });
             await fila.getByRole("checkbox").check();

@@ -79,12 +79,24 @@ public static class DemostracionMercado
 
         var especial = new Producto("Menú de verduras para grupos", CategoriaComida.Vegetariano, FotoComida.SinFoto,
             UnidadAlimento.Racion, 40, 35m);
-        foreach (var (local, cantidad, precio) in new[] { (datos.Locales[0], 40, 35m), (datos.Locales[7], 60, 49m),
-                     (datos.Locales[8], 100, 110m) })
+        var lotesParaGrupos = new (Establecimiento Local, Producto Producto)[]
+        {
+            (datos.Locales[0], especial),
+            (datos.Locales[7], especial with { Cantidad = 60, Precio = 49m }),
+            (datos.Locales[8], especial with { Cantidad = 100, Precio = 110m }),
+            (datos.Locales[7], new("Ensalada de quinoa y garbanzos", CategoriaComida.Saludable,
+                FotoComida.SinFoto, UnidadAlimento.Racion, 25, 32.50m)),
+            (datos.Locales[0], new("Pollo a la plancha con verduras", CategoriaComida.Saludable,
+                FotoComida.SinFoto, UnidadAlimento.Racion, 35, 47.25m)),
+            (datos.Locales[8], new("Tazón de lentejas y arroz integral", CategoriaComida.Saludable,
+                FotoComida.SinFoto, UnidadAlimento.Racion, 40, 56m))
+        };
+        foreach (var (local, producto) in lotesParaGrupos)
         {
             var retiro = VentanaRetiro.Crear($"Punto de retiro {local.Nombre}, Guayaquil",
                 hoy.AddDays(3), new(11, 0), new(15, 0));
-            datos.Publicaciones.Add(CrearOferta(datos.Publicaciones.Count + 1, local, especial, cantidad, precio, retiro));
+            datos.Publicaciones.Add(CrearOferta(datos.Publicaciones.Count + 1, local, producto,
+                producto.Cantidad, producto.Precio, retiro));
         }
         return datos;
     }

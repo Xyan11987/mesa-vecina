@@ -47,6 +47,30 @@ public class MercadoPruebas
     }
 
     [Fact]
+    public async Task SoloSaludablesExcluyeOtrasCategoriasYMuestraLosTresPlatos()
+    {
+        using var app = new Aplicacion();
+        using var cliente = app.Cliente();
+        var token = await Token(cliente);
+        var consulta = new ConsultaCompra
+        {
+            Cantidad = 100, Presupuesto = 150, Unidad = UnidadAlimento.Racion,
+            Categorias = [CategoriaComida.Dulce, CategoriaComida.Saludable]
+        };
+
+        var plan = await Simular(cliente, token, consulta);
+        Assert.Equal(3, plan.Ofertas.Count);
+        Assert.All(plan.Ofertas, oferta =>
+        {
+            Assert.Equal("Saludable", oferta.Categoria);
+            Assert.True(oferta.Elegible);
+        });
+        var minimo = Assert.Single(plan.Resultado.Escenarios, item => item.Nombre == "Menor precio");
+        Assert.Equal(100, minimo.Cantidad);
+        Assert.Equal(135.75m, minimo.Coste);
+    }
+
+    [Fact]
     public async Task RechazaEntradasInvalidasSinModificarDatos()
     {
         using var app = new Aplicacion();
@@ -188,7 +212,8 @@ public class MercadoPruebas
         await CambiarPerfil(admin, 4);
         using var creacion = await PostForm(admin, "/Administracion/Crear", Formulario("Lote para probar", "9.50", 1, 1, 5));
         Assert.Equal(HttpStatusCode.Redirect, creacion.StatusCode);
-        const int idOferta = 84;
+        var plan = await Simular(comprador, await Token(comprador), Compra);
+        var idOferta = Assert.Single(plan.Ofertas, oferta => oferta.Nombre == "Lote para probar").Id;
         Assert.Contains("Lote para probar", await comprador.GetStringAsync("/Catalogo?categoria=Vegetariano&soloDisponibles=true"));
         using var ocultar = await PostForm(admin, $"/Administracion/Visibilidad/{idOferta}", new() { ["visible"] = "false" });
         Assert.Equal(HttpStatusCode.Redirect, ocultar.StatusCode);

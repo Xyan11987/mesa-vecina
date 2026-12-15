@@ -62,8 +62,15 @@ public class ConsultaCompra : IValidatableObject
             new(dia.ToDateTime(Hasta ?? TimeOnly.MaxValue), VentanaRetiro.HoraEcuador));
     }
 
-    public bool AdmiteCategoria(CategoriaComida categoria) =>
-        Categorias is not { Length: > 0 } || Categorias.Contains(categoria);
+    public bool AdmiteCategoria(CategoriaComida categoria)
+    {
+        if (Categorias?.Contains(CategoriaComida.Saludable) == true)
+        {
+            return categoria == CategoriaComida.Saludable;
+        }
+
+        return Categorias is not { Length: > 0 } || Categorias.Contains(categoria);
+    }
 }
 
 public record LoteCompra(int Id, int Cantidad, decimal Precio, decimal Reputacion, decimal Puntuacion);

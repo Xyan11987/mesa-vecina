@@ -11,7 +11,7 @@ dotnet build
 dotnet run --launch-profile http
 ```
 
-Abre [Mesa Vecina en localhost](http://localhost:5049). La primera vez se muestran **10 locales, 83 publicaciones, 4 compradores, 20 pedidos entregados y 3 reservados**. La interfaz identifica ese conjunto como demostración. Los retiros iniciales se calculan respecto al día en Guayaquil y las fechas quedan fijadas cuando se guarda el primer cambio. El archivo predeterminado es `App_Data/mercado.json`.
+Abre [Mesa Vecina en localhost](http://localhost:5049). La primera vez se muestran **10 locales, 86 publicaciones, 4 compradores, 20 pedidos entregados y 3 reservados**. La interfaz identifica ese conjunto como demostración. Los retiros iniciales se calculan respecto al día en Guayaquil y las fechas quedan fijadas cuando se guarda el primer cambio. El archivo predeterminado es `App_Data/mercado.json`.
 
 ## Publicar la demo en Render
 
@@ -35,6 +35,8 @@ dotnet run --no-launch-profile --urls http://127.0.0.1:5049
 5. Abre **Estadísticas** con Luis. Filtra por periodo y añade un presupuesto para comparar gasto y saldo. Las reservas aparecen en las estadísticas tras su entrega.
 6. Desde el perfil **Administración**, registra un local o crea una publicación con vendedor, local, cantidad y horario. En el catálogo puedes reservarla como comprador. Luego cambia al vendedor asociado, abre el pedido y marca la entrega. Los dos participantes pueden enviar su calificación.
 
+En **Planificador**, marca **Solo saludables** para filtrar las ofertas a los tres platos de esa categoría. Juntos cubren 100 raciones por $135.75.
+
 ## Pruebas
 
 ```powershell
@@ -50,7 +52,7 @@ npm test --prefix Pruebas/Navegador
 
 Puedes establecer `MESA_URL` para otro puerto y `MESA_CANAL_NAVEGADOR=msedge` para Microsoft Edge. La prueba del navegador reserva dos lotes de la demo.
 
-La verificación del 14 de diciembre de 2026 pasó las 15 pruebas de xUnit y el recorrido en Chrome. Se comprobó el simulador en escritorio y con un ancho de pantalla de 390 px.
+La verificación del 14 de diciembre de 2026 pasó las 16 pruebas de xUnit y el recorrido en Chrome. Se comprobó el simulador en escritorio y con un ancho de pantalla de 390 px.
 
 ## Documentación técnica
 

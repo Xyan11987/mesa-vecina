@@ -318,7 +318,18 @@ function programarActualizacion(demora) {
     temporizador = setTimeout(actualizar, demora);
 }
 
-criterios.addEventListener("input", () => programarActualizacion(250));
+criterios.addEventListener("input", evento => {
+    const campo = evento.target;
+    if (campo.name === "categoria" && campo.checked) {
+        const saludable = obtener("solo-saludables");
+        for (const otra of criterios.querySelectorAll("[name=categoria]:checked")) {
+            if (otra !== campo && (otra === saludable || campo === saludable)) {
+                otra.checked = false;
+            }
+        }
+    }
+    programarActualizacion(250);
+});
 criterios.addEventListener("submit", evento => {
     evento.preventDefault();
     programarActualizacion(0);
