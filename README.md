@@ -4,7 +4,7 @@ Marketplace de comida casera con un planificador de presupuestos. Cada publicaci
 
 ## Ejecutar en local
 
-Necesitas el SDK de .NET 9. Ejecuta estos comandos desde la carpeta del proyecto.
+Necesitas el SDK de .NET 10. Ejecuta estos comandos desde la carpeta del proyecto.
 
 ```powershell
 dotnet build
@@ -12,6 +12,12 @@ dotnet run --launch-profile http
 ```
 
 Abre [Mesa Vecina en localhost](http://localhost:5049). La primera vez se muestran **10 locales, 83 publicaciones, 4 compradores, 20 pedidos entregados y 3 reservados**. La interfaz identifica ese conjunto como demostración. Los retiros iniciales se calculan respecto al día en Guayaquil y las fechas quedan fijadas cuando se guarda el primer cambio. El archivo predeterminado es `App_Data/mercado.json`.
+
+## Publicar la demo en Render
+
+[Crear la demo gratuita en Render](https://render.com/deploy?repo=https://github.com/Xyan11987/mesa-vecina/tree/deploy-render-demo)
+
+Inicia sesión en Render y aprueba el Blueprint. Cuando el servicio esté disponible, comparte su dirección `onrender.com`. La primera visita después de un periodo de inactividad puede tardar alrededor de un minuto. El plan gratuito reinicia los datos de la demo al reiniciar el servicio o publicar otra versión. Puedes eliminar el servicio desde su configuración al terminar la revisión.
 
 Para iniciar otra demostración puedes usar una ruta nueva. Para comenzar con un catálogo sin datos de muestra, establece también `Mercado__DatosDemo=false` antes de ejecutar la aplicación. Esa opción se aplica al crear un archivo nuevo.
 

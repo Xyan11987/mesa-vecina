@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: mesa-vecina-xyan-demo
+    runtime: docker
+    plan: free
+    region: virginia
+    autoDeployTrigger: "off"
+    healthCheckPath: /
+    envVars:
+      - key: Mercado__DatosDemo
+        value: "true"

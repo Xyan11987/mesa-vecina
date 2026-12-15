@@ -1,0 +1,9 @@
+.git
+.vs
+.env*
+**/bin
+**/obj
+App_Data
+Pruebas
+TestResults
+node_modules
